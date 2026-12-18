@@ -36,9 +36,151 @@
   color: var(--ink);
 }
 
+.work-more__actions {
+  display: grid;
+  justify-items: end;
+  gap: 14px;
+}
+
+/* The playground, offered quietly beside the archive. */
+.work-more__playground {
+  color: rgba(8, 8, 8, 0.55);
+  font-size: clamp(12px, 0.84vw, 15px);
+  transition: color 300ms ease;
+}
+
+.work-more__playground:hover,
+.work-more__playground:focus-visible {
+  color: var(--ink);
+}
+
+/* Tools & plugins -------------------------------------------------------- */
+
+/* A quiet pointer to the tools from the top of the page. */
+.work-tools-link {
+  margin-left: 1.4em;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(8, 8, 8, 0.25);
+  text-underline-offset: 3px;
+  transition: color 300ms ease, text-decoration-color 300ms ease;
+}
+
+.work-tools-link:hover,
+.work-tools-link:focus-visible {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+/* Set smaller than the work, so it sits below it in weight. */
+.work-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(20px, 3vw, 60px);
+  margin-top: clamp(80px, 8vw, 160px);
+  padding-top: clamp(20px, 1.8vw, 32px);
+  border-top: 1px solid rgba(8, 8, 8, 0.18);
+  scroll-margin-top: 96px;
+}
+
+.work-tools__label {
+  margin: 0 0 14px;
+  color: rgba(8, 8, 8, 0.62);
+  font-size: clamp(12px, 0.84vw, 15px);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.work-tools__title {
+  max-width: 22ch;
+  margin: 0;
+  font-size: clamp(18px, 1.4vw, 26px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.work-tools__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(8, 8, 8, 0.12);
+}
+
+.work-tools__row {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 3fr) minmax(0, 2fr) minmax(0, 5fr) auto;
+  align-items: baseline;
+  gap: clamp(12px, 1.6vw, 28px);
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(8, 8, 8, 0.12);
+  color: inherit;
+  font-size: clamp(14px, 1vw, 17px);
+  transition: opacity 300ms ease;
+}
+
+.work-tools__list:hover .work-tools__row:not(:hover) {
+  opacity: 0.4;
+}
+
+.work-tools__number {
+  font-family: "Marcellus", Georgia, serif;
+  color: rgba(8, 8, 8, 0.5);
+}
+
+.work-tools__name {
+  font-weight: 500;
+}
+
+.work-tools__kind {
+  color: rgba(8, 8, 8, 0.55);
+  font-size: 0.8em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.work-tools__about {
+  color: rgba(8, 8, 8, 0.7);
+}
+
+.work-tools__arrow {
+  transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.work-tools__row:hover .work-tools__arrow {
+  transform: translate(3px, -3px);
+}
+
 @media (max-width: 800px) {
   .work-more {
     grid-template-columns: 1fr;
+  }
+
+  .work-more__actions {
+    justify-items: start;
+  }
+
+  .work-tools {
+    grid-template-columns: 1fr;
+  }
+
+  .work-tools__row {
+    grid-template-columns: 2.2em minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+
+  .work-tools__kind,
+  .work-tools__about {
+    grid-column: 2 / -1;
+  }
+
+  .work-tools__arrow {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .work-tools-link {
+    margin-left: 0.8em;
   }
 }
 
