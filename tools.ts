@@ -1,14 +1,14 @@
 // Tools & plugins on the Work page: things I've built, kept quiet beside the
 // work but always to hand. Edit the list below; every layout reads it.
-// Being chosen with ?tools=<option> (Cards is the default):
-//   cards    — a small row of cards like a plugin shelf: a mark, the name,
-//              what kind of thing it is and one line.
-//   drawer   — one ruled line, "Tools & plugins (03) +", that opens into the
-//              tools when asked for and stays out of the way when not.
+// Being chosen with ?tools=<option> (Sentence is the default):
 //   sentence — a single line of text naming the tools; pointing at a name
 //              brings up a small card with what it is.
-//   dock     — no section at all: a small dock of marks at the foot of the
-//              screen once you're past the top, which opens out into names.
+//   chips    — the tools as a row of small pills; the one you point at turns
+//              ink and one line underneath says what it does.
+//   log      — read like a changelog down a thin line: when, the name and
+//              version, what kind of thing it is and one line.
+//   window   — the names on the left; the one chosen opens in a small app
+//              window beside them.
 
 interface WorkTool {
   name: string;
@@ -16,20 +16,23 @@ interface WorkTool {
   about: string;
   href: string;
   mark: "circle" | "square" | "triangle";
+  // For the log: when it last changed and which version it's on.
+  date: string;
+  version: string;
 }
 
 // Placeholders until the real tools are in.
 const workTools: WorkTool[] = [
-  { name: "Tool one", kind: "Figma plugin", about: "One line on what it does and who it’s for.", href: "#", mark: "circle" },
-  { name: "Tool two", kind: "Web tool", about: "One line on what it does and who it’s for.", href: "#", mark: "square" },
-  { name: "Tool three", kind: "Plugin", about: "One line on what it does and who it’s for.", href: "#", mark: "triangle" },
+  { name: "Tool one", kind: "Figma plugin", about: "One line on what it does and who it’s for.", href: "#", mark: "circle", date: "Nov 26", version: "v1.2" },
+  { name: "Tool two", kind: "Web tool", about: "One line on what it does and who it’s for.", href: "#", mark: "square", date: "Aug 26", version: "v1.0" },
+  { name: "Tool three", kind: "Plugin", about: "One line on what it does and who it’s for.", href: "#", mark: "triangle", date: "Mar 26", version: "v0.4" },
 ];
 
-type ToolsOption = "cards" | "drawer" | "sentence" | "dock";
+type ToolsOption = "sentence" | "chips" | "log" | "window";
 
-const toolsOptions: ToolsOption[] = ["cards", "drawer", "sentence", "dock"];
+const toolsOptions: ToolsOption[] = ["sentence", "chips", "log", "window"];
 const toolsAsked = new URLSearchParams(window.location.search).get("tools");
-const toolsOption = toolsOptions.find((option) => option === toolsAsked) ?? "cards";
+const toolsOption = toolsOptions.find((option) => option === toolsAsked) ?? "sentence";
 const toolsRoot = document.querySelector<HTMLElement>("[data-tools]");
 const toolsCount = String(workTools.length).padStart(2, "0");
 
@@ -44,60 +47,6 @@ const toolMark = (tool: WorkTool) => {
 
 const toolsJoined = (names: string[]) =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-
-/* Cards ------------------------------------------------------------------- */
-
-const mountToolsCards = (root: HTMLElement) => {
-  root.innerHTML = `
-    <div class="tools-cards__head">
-      <p class="tools-label">/ Tools &amp; plugins</p>
-      <p class="tools-cards__line">Small things I’ve built along the way.</p>
-    </div>
-    <ul class="tools-cards__list">
-      ${workTools.map((tool) => `
-        <li>
-          <a class="tools-card" href="${tool.href}">
-            ${toolMark(tool)}
-            <span class="tools-card__arrow" aria-hidden="true">↗</span>
-            <span class="tools-card__name">${tool.name}</span>
-            <span class="tools-card__kind">${tool.kind}</span>
-            <span class="tools-card__about">${tool.about}</span>
-          </a>
-        </li>`).join("")}
-    </ul>`;
-};
-
-/* Drawer ------------------------------------------------------------------ */
-
-const mountToolsDrawer = (root: HTMLElement) => {
-  root.innerHTML = `
-    <button class="tools-drawer__toggle" type="button" aria-expanded="false" aria-controls="tools-drawer">
-      <span class="tools-label">/ Tools &amp; plugins <span class="tools-drawer__count">(${toolsCount})</span></span>
-      <span class="tools-drawer__hint">Things I’ve built</span>
-      <span class="tools-drawer__plus" aria-hidden="true"></span>
-    </button>
-    <div class="tools-drawer__panel" id="tools-drawer">
-      <ul class="tools-drawer__list">
-        ${workTools.map((tool) => `
-          <li>
-            <a class="tools-drawer__tool" href="${tool.href}">
-              ${toolMark(tool)}
-              <span class="tools-drawer__name">${tool.name} <span aria-hidden="true">↗</span></span>
-              <span class="tools-drawer__kind">${tool.kind}</span>
-              <span class="tools-drawer__about">${tool.about}</span>
-            </a>
-          </li>`).join("")}
-      </ul>
-    </div>`;
-  const toggle = root.querySelector<HTMLButtonElement>(".tools-drawer__toggle") as HTMLButtonElement;
-  const open = (opening: boolean) => {
-    toggle.setAttribute("aria-expanded", String(opening));
-    root.classList.toggle("is-open", opening);
-  };
-  toggle.addEventListener("click", () => open(toggle.getAttribute("aria-expanded") !== "true"));
-  // Arriving from the link at the top of the page opens it.
-  document.querySelector(".work-tools-link")?.addEventListener("click", () => open(true));
-};
 
 /* Sentence ---------------------------------------------------------------- */
 
@@ -126,55 +75,111 @@ const mountToolsSentence = (root: HTMLElement) => {
   });
 };
 
-/* Dock -------------------------------------------------------------------- */
+/* Chips ------------------------------------------------------------------- */
 
-const mountToolsDock = (root: HTMLElement) => {
-  root.hidden = true;
-  const dock = document.createElement("nav");
-  dock.className = "tools-dock";
-  dock.setAttribute("aria-label", "Tools and plugins");
-  dock.innerHTML = `
-    <button class="tools-dock__label" type="button" aria-expanded="false">Tools <span>${toolsCount}</span></button>
-    ${workTools.map((tool) => `
-      <a class="tools-dock__tool" href="${tool.href}" aria-label="${tool.name}, ${tool.kind}">
-        ${toolMark(tool)}
-        <span class="tools-dock__name">${tool.name}<span>${tool.kind}</span></span>
-      </a>`).join("")}`;
-  document.body.append(dock);
-  const label = dock.querySelector<HTMLButtonElement>(".tools-dock__label") as HTMLButtonElement;
-  label.addEventListener("click", () => {
-    const opening = !dock.classList.contains("is-open");
-    dock.classList.toggle("is-open", opening);
-    label.setAttribute("aria-expanded", String(opening));
+const mountToolsChips = (root: HTMLElement) => {
+  root.innerHTML = `
+    <p class="tools-label">/ Tools &amp; plugins <span class="tools-count">(${toolsCount})</span></p>
+    <div class="tools-chips__body">
+      <ul class="tools-chips__list">
+        ${workTools.map((tool, n) => `
+          <li>
+            <a class="tools-chip" href="${tool.href}" data-n="${n}">
+              ${toolMark(tool)}
+              <span>${tool.name}</span>
+              <span class="tools-chip__kind">${tool.kind}</span>
+            </a>
+          </li>`).join("")}
+      </ul>
+      <p class="tools-chips__about" aria-live="polite"></p>
+    </div>`;
+  const about = root.querySelector<HTMLElement>(".tools-chips__about") as HTMLElement;
+  const chips = [...root.querySelectorAll<HTMLElement>(".tools-chip")];
+  let timer = 0;
+  const show = (n: number) => {
+    chips.forEach((chip, i) => chip.classList.toggle("is-active", i === n));
+    about.classList.add("is-changing");
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      about.textContent = workTools[n].about;
+      about.classList.remove("is-changing");
+    }, 180);
+  };
+  chips.forEach((chip, n) => {
+    chip.addEventListener("pointerenter", () => show(n));
+    chip.addEventListener("focus", () => show(n));
   });
-  // It comes in once you're past the top of the page, and steps aside for
-  // the footer.
-  const footer = document.querySelector<HTMLElement>(".portfolio-footer");
-  let pastTop = false;
-  let atFooter = false;
-  const show = () => dock.classList.toggle("is-shown", pastTop && !atFooter);
-  const hero = document.querySelector<HTMLElement>(".work-hero");
-  if (hero) new IntersectionObserver(([entry]) => {
-    pastTop = !entry.isIntersecting;
-    show();
-  }).observe(hero);
-  if (footer) new IntersectionObserver(([entry]) => {
-    atFooter = entry.isIntersecting;
-    show();
-  }).observe(footer);
-  const link = document.querySelector<HTMLAnchorElement>(".work-tools-link");
-  link?.addEventListener("click", (event) => {
-    event.preventDefault();
-    dock.classList.add("is-shown", "is-open");
-    label.setAttribute("aria-expanded", "true");
+  show(0);
+};
+
+/* Log --------------------------------------------------------------------- */
+
+const mountToolsLog = (root: HTMLElement) => {
+  root.innerHTML = `
+    <p class="tools-label">/ Tools &amp; plugins <span class="tools-count">(${toolsCount})</span></p>
+    <ul class="tools-log__list">
+      ${workTools.map((tool) => `
+        <li>
+          <a class="tools-log__row" href="${tool.href}">
+            <span class="tools-log__date">${tool.date}</span>
+            <span class="tools-log__name">${tool.name}<span class="tools-log__version">${tool.version}</span></span>
+            <span class="tools-log__kind">${tool.kind}</span>
+            <span class="tools-log__about">${tool.about}</span>
+            <span class="tools-log__arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>`).join("")}
+    </ul>`;
+};
+
+/* Window ------------------------------------------------------------------ */
+
+const mountToolsWindow = (root: HTMLElement) => {
+  root.innerHTML = `
+    <p class="tools-label">/ Tools &amp; plugins <span class="tools-count">(${toolsCount})</span></p>
+    <div class="tools-window__body">
+      <ul class="tools-window__names">
+        ${workTools.map((tool, n) => `
+          <li><button class="tools-window__name" type="button" data-n="${n}" aria-pressed="false">${tool.name} <span>${String(n + 1).padStart(2, "0")}</span></button></li>`).join("")}
+      </ul>
+      <div class="tools-window__frame">
+        <div class="tools-window__bar" aria-hidden="true">
+          <span class="tools-window__dots"><i></i><i></i><i></i></span>
+          <span class="tools-window__title"></span>
+          <span></span>
+        </div>
+        <div class="tools-window__screen" aria-live="polite"></div>
+      </div>
+    </div>`;
+  const names = [...root.querySelectorAll<HTMLButtonElement>(".tools-window__name")];
+  const title = root.querySelector<HTMLElement>(".tools-window__title") as HTMLElement;
+  const screen = root.querySelector<HTMLElement>(".tools-window__screen") as HTMLElement;
+  let shown = -1;
+  let timer = 0;
+  const open = (n: number) => {
+    if (n === shown) return;
+    shown = n;
+    names.forEach((name, i) => name.setAttribute("aria-pressed", String(i === n)));
+    const tool = workTools[n];
+    screen.classList.add("is-changing");
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      title.textContent = tool.name;
+      screen.innerHTML = `${toolMark(tool)}<span class="tools-window__kind">${tool.kind}</span><p class="tools-window__about">${tool.about}</p><a class="tools-window__open" href="${tool.href}">Open ${tool.name} ↗</a>`;
+      screen.classList.remove("is-changing");
+    }, 200);
+  };
+  names.forEach((name, n) => {
+    name.addEventListener("click", () => open(n));
+    name.addEventListener("pointerenter", () => open(n));
   });
+  open(0);
 };
 
 /* Choosing ---------------------------------------------------------------- */
 
 if (toolsRoot) {
   toolsRoot.dataset.option = toolsOption;
-  ({ cards: mountToolsCards, drawer: mountToolsDrawer, sentence: mountToolsSentence, dock: mountToolsDock })[toolsOption](toolsRoot);
+  ({ sentence: mountToolsSentence, chips: mountToolsChips, log: mountToolsLog, window: mountToolsWindow })[toolsOption](toolsRoot);
 
   // Temporary picker for comparing them, shown near the foot of the page.
   const picker = document.createElement("div");
