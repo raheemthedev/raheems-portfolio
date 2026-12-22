@@ -19,7 +19,7 @@ const toolShapes = {
 };
 const toolMark = (tool) => `<svg class="tool-mark" viewBox="-9.5 -9.5 19 19" aria-hidden="true">${toolShapes[tool.mark]}</svg>`;
 const toolLink = (tool) => tool.href
-    ? `<a class="tools-open" href="${tool.href}">Open ${tool.name} <span aria-hidden="true">↗</span></a>`
+    ? `<a class="text-link tools-open" href="${tool.href}">Open ${tool.name} <span class="arrow" aria-hidden="true"></span></a>`
     : `<span class="tools-open tools-open--soon">Soon</span>`;
 // The large mark: every shape is drawn with the same points, one every few
 // degrees from the middle out, so one can turn into another.

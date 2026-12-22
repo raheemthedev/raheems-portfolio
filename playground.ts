@@ -181,13 +181,13 @@ lightbox.setAttribute("role", "dialog");
 lightbox.setAttribute("aria-modal", "true");
 lightbox.setAttribute("aria-label", "Enlarged work");
 lightbox.innerHTML = `
-  <button class="pg-lightbox__close" type="button" aria-label="Close">Close <span aria-hidden="true">✕</span></button>
-  <button class="pg-lightbox__nav pg-lightbox__nav--prev" type="button" aria-label="Previous work"><span aria-hidden="true">←</span></button>
+  <button class="kayak-btn kayak-btn--paper kayak-btn--small pg-lightbox__close" type="button" aria-label="Close"><span class="kayak-btn__text">Close <span class="quarter-turn" aria-hidden="true">✕</span></span><span class="kayak-btn__bg" aria-hidden="true"></span></button>
+  <button class="kayak-btn kayak-btn--paper kayak-btn--round pg-lightbox__nav pg-lightbox__nav--prev" type="button" aria-label="Previous work"><span class="kayak-btn__text"><span class="arrow arrow--left" aria-hidden="true"></span></span><span class="kayak-btn__bg" aria-hidden="true"></span></button>
   <figure class="pg-lightbox__figure">
     <div class="pg-lightbox__media"></div>
     <figcaption class="pg-lightbox__caption"></figcaption>
   </figure>
-  <button class="pg-lightbox__nav pg-lightbox__nav--next" type="button" aria-label="Next work"><span aria-hidden="true">→</span></button>
+  <button class="kayak-btn kayak-btn--paper kayak-btn--round pg-lightbox__nav pg-lightbox__nav--next" type="button" aria-label="Next work"><span class="kayak-btn__text"><span class="arrow arrow--right" aria-hidden="true"></span></span><span class="kayak-btn__bg" aria-hidden="true"></span></button>
 `;
 document.body.append(lightbox);
 

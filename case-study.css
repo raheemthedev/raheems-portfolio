@@ -18,7 +18,7 @@
 .case-dossier__credits { border-top: 1px solid #292929; font-size: 12px; line-height: 1.6; color: #a6a69f; }
 .case-dossier__credits summary { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; color: #ddd; cursor: pointer; list-style: none; }
 .case-dossier__credits summary::-webkit-details-marker { display: none; }
-.case-dossier__credits summary span { transition: transform 250ms ease; }
+.case-dossier__credits summary span { transition: transform 250ms ease, rotate var(--controls-time) var(--controls-soft); }
 .case-dossier__credits[open] summary span { transform: rotate(45deg); }
 .case-dossier__credits p { margin: 4px 0 20px; }
 .case-dossier__credits[open] > div { animation: case-detail-open 300ms ease both; }
@@ -42,7 +42,6 @@
 .case-more { margin: 96px -16px -16px; padding: 32px 28px 48px; background: #f3f3ef; color: #111; }
 .case-more__heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
 .case-more__heading h2 { margin: 0; font-size: clamp(24px, 2.5vw, 36px); font-weight: 450; letter-spacing: -.035em; }
-.case-more__heading > a { font-size: 12px; border-bottom: 1px solid currentColor; padding-bottom: 5px; }
 .case-more__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
 .case-more__card { display: block; min-width: 0; }
 .case-more__visual { margin: 0; padding: 0; height: auto; background: transparent; }

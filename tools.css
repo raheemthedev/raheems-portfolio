@@ -53,23 +53,8 @@
   fill: currentColor;
 }
 
-.tools-open {
-  white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: rgba(8, 8, 8, 0.3);
-  text-underline-offset: 0.25em;
-  transition: text-decoration-color 300ms ease;
-}
-
-.tools-open:hover,
-.tools-open:focus-visible {
-  text-decoration-color: currentColor;
-}
-
 .tools-open--soon {
   color: var(--tools-muted);
-  text-decoration: none;
 }
 
 .tools-sentence {

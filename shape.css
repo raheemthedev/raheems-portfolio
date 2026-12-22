@@ -48,16 +48,7 @@
 }
 
 .shape-list__link {
-  width: fit-content;
   margin-top: 10px;
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--rule);
-  opacity: 0.55;
-  transition: opacity 300ms ease;
-}
-
-.shape-list__link:hover {
-  opacity: 1;
 }
 
 /* The frame takes most of the left half, under the statement. */

@@ -183,10 +183,10 @@ const nextProject = caseStudyProjects[nextNumber];
 const projectCard = (candidate: CaseStudyProject) => `
   <a class="case-more__card" href="case-study.html?project=${candidate.number}">
     <figure class="case-more__visual">${projectCover(candidate)}</figure>
-    <div class="case-more__card-copy"><div><h3>${candidate.title}</h3><p>${candidate.summary}</p></div><ul aria-label="${candidate.title} disciplines">${candidate.services.slice(0, 2).map((service) => `<li>${service}</li>`).join("")}</ul></div>
+    <div class="case-more__card-copy"><div><h3 class="line-link">${candidate.title}</h3><p>${candidate.summary}</p></div><ul aria-label="${candidate.title} disciplines">${candidate.services.slice(0, 2).map((service) => `<li>${service}</li>`).join("")}</ul></div>
   </a>
 `;
-const projectDetails = `<details class="case-dossier__credits"><summary>Project details <span aria-hidden="true">+</span></summary><div><p>${project.services.join(" · ")}</p><p>${hasProjectAssets ? "Design & art direction<br />Raheem Animashaun" : "Credits to be confirmed."}</p></div></details>`;
+const projectDetails = `<details class="case-dossier__credits"><summary>Project details <span class="quarter-turn" aria-hidden="true">+</span></summary><div><p>${project.services.join(" · ")}</p><p>${hasProjectAssets ? "Design & art direction<br />Raheem Animashaun" : "Credits to be confirmed."}</p></div></details>`;
 
 content.innerHTML = `
   <article class="case-showcase case-showcase--${project.number}">
@@ -209,7 +209,7 @@ content.innerHTML = `
     </div>
 
     <section class="case-more" aria-labelledby="case-more-title">
-      <div class="case-more__heading"><h2 id="case-more-title">Want to see more work?</h2><a href="work.html">See all projects ↗</a></div>
+      <div class="case-more__heading"><h2 id="case-more-title">Want to see more work?</h2><a class="text-link" href="work.html">See all work <span class="arrow" aria-hidden="true"></span></a></div>
       <div class="case-more__grid">${projectCard(nextProject)}</div>
     </section>
   </article>

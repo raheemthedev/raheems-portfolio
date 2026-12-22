@@ -19,8 +19,8 @@ const projectMarkup = (project: ArchiveProject, index: number) => {
     <div class="work-card__media">${media}</div>
     <div class="work-card__details">
       <div class="work-card__heading">
-        <h3>${project.title}</h3>
-        <span>View case study</span>
+        <h3 class="line-link">${project.title}</h3>
+        <span>View case study <span class="arrow" aria-hidden="true"></span></span>
       </div>
       <p class="work-card__summary">${project.summary}</p>
     </div>
@@ -76,7 +76,7 @@ const detailRowMarkup = (project: ArchiveProject) => {
         <div class="work-detail-row__tags">
           ${[project.discipline, ...project.services.slice(0, 2)].map((tag) => `<span>${tag}</span>`).join("")}
         </div>
-        <a class="work-detail-row__case" href="case-study.html?project=${encodeURIComponent(project.number)}">See Full Case <span aria-hidden="true">↗</span></a>
+        <a class="kayak-btn kayak-btn--dark kayak-btn--small" href="case-study.html?project=${encodeURIComponent(project.number)}"><span class="kayak-btn__text">View case study <span class="arrow" aria-hidden="true"></span></span><span class="kayak-btn__bg" aria-hidden="true"></span></a>
       </div>
       <div class="work-detail-row__intro">
         <h3><strong>${project.title}:</strong> ${project.summary}</h3>

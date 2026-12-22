@@ -35,7 +35,7 @@ const toolMark = (tool: Tool) =>
 
 const toolLink = (tool: Tool) =>
   tool.href
-    ? `<a class="tools-open" href="${tool.href}">Open ${tool.name} <span aria-hidden="true">↗</span></a>`
+    ? `<a class="text-link tools-open" href="${tool.href}">Open ${tool.name} <span class="arrow" aria-hidden="true"></span></a>`
     : `<span class="tools-open tools-open--soon">Soon</span>`;
 
 // The large mark: every shape is drawn with the same points, one every few

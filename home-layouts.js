@@ -44,7 +44,7 @@ const homeBuilders = {
       ${homeProjects.map((project) => `
         <a class="home-card" href="${homeHref(project)}">
           ${homeMedia(project, "home-card__media home-media")}
-          <span class="home-card__head"><span class="home-card__number">${project.number}</span><strong>${project.title}</strong><span class="home-card__arrow" aria-hidden="true">→</span></span>
+          <span class="home-card__head"><span class="home-card__number">${project.number}</span><strong>${project.title}</strong><span class="arrow home-card__arrow" aria-hidden="true"></span></span>
           <span class="home-card__meta">${project.discipline} · ${project.year}</span>
           <span class="home-card__summary">${project.summary}</span>
           <span class="home-card__services">${project.services.join(" · ")}</span>
@@ -60,7 +60,7 @@ const homeBuilders = {
         <h3 class="home-spread__title">${project.title}</h3>
         <p class="home-spread__summary">${project.summary}</p>
         ${homeDetails(project)}
-        <a class="home-spread__cta" href="${homeHref(project)}">View case study <span aria-hidden="true">→</span></a>
+        <a class="home-spread__cta" href="${homeHref(project)}">View case study <span class="arrow" aria-hidden="true"></span></a>
       </div>
     </article>`).join(""),
     row: () => `
@@ -88,7 +88,7 @@ if (homeLanding && homeLayout && homeLayout !== "hero") {
       <p class="home-work__count">${String(homeProjects.length).padStart(2, "0")} case studies</p>
     </header>
     ${homeBuilders[homeLayout]()}
-    <a class="home-work__all" href="work.html">See all work <span aria-hidden="true">↗</span></a>`;
+    <a class="text-link home-work__all" href="work.html">See all work <span class="arrow" aria-hidden="true"></span></a>`;
     homeLanding.after(section);
     if (homeLayout === "row")
         mountRow(section);

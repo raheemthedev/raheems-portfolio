@@ -122,9 +122,7 @@
 }
 
 .featured-project:hover .featured-project__media,
-.featured-project:focus-visible .featured-project__media,
-.work-card:hover .work-card__media,
-.work-card:focus-within .work-card__media { transform: translate3d(0, -5px, 0); }
+.featured-project:focus-visible .featured-project__media { transform: translate3d(0, -5px, 0); }
 
 .featured-project__caption,
 .work-card__heading {

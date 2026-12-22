@@ -87,13 +87,7 @@ html[data-home]:not([data-home="hero"]) .landing .hero-cta {
 }
 
 .home-work__all {
-  display: inline-block;
   margin-top: clamp(36px, 6vh, 64px);
-  padding-bottom: 3px;
-  border-bottom: 1px solid currentColor;
-  font-size: clamp(12px, 0.85vw, 15px);
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
 }
 
 /* An image that swaps to its moving version on hover. */
@@ -170,11 +164,6 @@ a:hover .home-media img {
 .home-card__arrow {
   margin-left: auto;
   font-size: clamp(18px, 1.4vw, 26px);
-  transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.home-card:hover .home-card__arrow {
-  transform: translateX(6px);
 }
 
 .home-card__meta,

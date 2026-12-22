@@ -533,7 +533,7 @@ if (aboutIntroSection) {
         <input id="intro-from-${written}" class="intro-card__from" type="email" placeholder="Your email, for a reply (optional)" autocomplete="email" />
         <div class="intro-card__actions">
           <span class="intro-card__status" aria-live="polite"></span>
-          <button type="button" class="intro-card__send">Send <span aria-hidden="true">↗</span></button>
+          <button type="button" class="intro-card__send">Send <span class="arrow" aria-hidden="true"></span></button>
         </div>`;
       desk.append(card);
       stack += 1;

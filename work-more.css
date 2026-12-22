@@ -32,26 +32,12 @@
 
 .work-more .kayak-btn {
   align-self: end;
-  margin-top: 0;
-  color: var(--ink);
 }
 
 /* A quiet pointer to the tools on the homepage. */
 .work-tools-link {
   margin-left: 1.4em;
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: rgba(8, 8, 8, 0.25);
-  text-underline-offset: 3px;
-  transition:
-    color 300ms ease,
-    text-decoration-color 300ms ease;
-}
-
-.work-tools-link:hover,
-.work-tools-link:focus-visible {
   color: var(--ink);
-  text-decoration-color: currentColor;
 }
 
 @media (max-width: 800px) {

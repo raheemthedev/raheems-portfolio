@@ -1,8 +1,5 @@
-/* How links and buttons answer, on every page (states.ts). Loaded last. */
-
-:root {
-  --states-soft: cubic-bezier(0.16, 1, 0.3, 1);
-}
+/* Focus, press and the site-wide hover touches (states.ts). Loaded last; the
+   arrow, pill and text link themselves are in controls.css. */
 
 a,
 button,
@@ -80,15 +77,13 @@ html.has-focus-frame .home-row__strip:focus-visible .home-row__media {
 /* Small words, easy targets. */
 .site-nav a::before,
 .corner-mark--home::before,
-.work-filter::before,
-.portfolio-footer__base a::before {
+.work-filter::before {
   position: absolute;
   inset: -14px -16px;
   content: "";
 }
 
-.work-filter,
-.portfolio-footer__base a {
+.work-filter {
   position: relative;
 }
 
@@ -114,7 +109,7 @@ html.has-focus-frame .home-row__strip:focus-visible .home-row__media {
 
 .site-nav a::after,
 .corner-mark--home::after {
-  transition: transform 450ms var(--states-soft);
+  transition: transform var(--controls-time) var(--controls-soft);
 }
 
 .corner-mark--home::after {
@@ -135,89 +130,38 @@ html.has-focus-frame .home-row__strip:focus-visible .home-row__media {
   transform-origin: left;
 }
 
-/* Pills ------------------------------------------------------------------- */
-
-/* An arrow pointing on keeps pointing on; only the diagonal one turns. */
-.kayak-btn:is(:hover, :focus-visible) .kayak-btn__arrow--on {
-  transform: translateX(4px);
-}
-
-/* Text links -------------------------------------------------------------- */
-
-/* The rule rests faint and comes up to full; the arrow goes its way. */
-.home-work__all,
-.home-about-reveal__base a,
-.about-story-hero__base a,
-.case-more__heading > a {
-  border-bottom-color: color-mix(in srgb, currentColor 32%, transparent);
-  transition: border-color 350ms ease;
-}
-
-.home-work__all:is(:hover, :focus-visible),
-.home-about-reveal__base a:is(:hover, :focus-visible),
-.about-story-hero__base a:is(:hover, :focus-visible),
-.case-more__heading > a:is(:hover, :focus-visible) {
-  border-bottom-color: currentColor;
-}
-
-:is(
-  .home-work__all,
-  .home-about-reveal__base a,
-  .about-story-hero__base a,
-  .case-more__heading > a,
-  .work-tools-link,
-  .tools-open,
-  .portfolio-footer__base a
-) > span[aria-hidden] {
-  display: inline-block;
-  transition: transform 500ms var(--states-soft);
-}
-
-:is(
-  .home-work__all,
-  .home-about-reveal__base a,
-  .about-story-hero__base a,
-  .case-more__heading > a,
-  .work-tools-link,
-  .tools-open
-):is(:hover, :focus-visible) > span[aria-hidden] {
-  transform: translate(0.18em, -0.18em);
-}
-
-.portfolio-footer__base a:is(:hover, :focus-visible) > span[aria-hidden] {
-  transform: translateY(-0.35em);
+/* Words that change colour all take the same time over it. */
+.work-filter,
+.work-view-button,
+.case-chapters a,
+.case-mobile-chapters a {
+  transition-duration: 300ms;
 }
 
 /* Project cards ----------------------------------------------------------- */
 
+/* Every image that opens something lifts by the same amount, and its title is
+   underlined. */
+:is(.work-card__media, .case-more__visual, .pg-tile__media) {
+  transform: translate3d(0, calc(var(--on) * -5px), 0);
+  transition: transform 700ms var(--controls-soft);
+}
+
+.work-card__heading .arrow {
+  margin-left: 0.25em;
+}
+
 .case-more__visual {
-  transition: transform 650ms var(--states-soft);
-}
-
-.case-more__card:is(:hover, :focus-visible) .case-more__visual {
-  transform: translate3d(0, -5px, 0);
-}
-
-.case-more__card-copy h3 {
-  width: fit-content;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-  transition: background-size 500ms var(--states-soft);
-}
-
-.case-more__card:is(:hover, :focus-visible) h3 {
-  background-size: 100% 1px;
+  overflow: hidden;
+  border-radius: clamp(7px, 0.65vw, 12px);
 }
 
 .case-dossier__credits summary {
-  transition: color 220ms ease;
+  transition: color 300ms ease;
 }
 
 .case-dossier__credits summary:is(:hover, :focus-visible) {
   color: #fff;
-}
-
-.case-dossier__credits:not([open]) summary:hover span {
-  transform: rotate(90deg);
 }
 
 /* Playground -------------------------------------------------------------- */
@@ -235,28 +179,18 @@ html.has-focus-frame .home-row__strip:focus-visible .home-row__media {
 
 /* Like the list: the one you're on stays, the rest step back. */
 .portfolio-footer__socials a {
-  width: fit-content;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
   transition:
     opacity 350ms ease,
-    background-size 500ms var(--states-soft);
-}
-
-.portfolio-footer__socials a:is(:hover, :focus-visible) {
-  background-size: 100% 1px;
-  text-decoration: none;
+    background-size var(--controls-time) var(--controls-soft);
 }
 
 .portfolio-footer__socials:has(a:is(:hover, :focus-visible)) a:not(:hover, :focus-visible) {
   opacity: 0.45;
 }
 
-.portfolio-footer__base a {
-  transition: color 300ms ease;
-}
-
-.portfolio-footer__base a:is(:hover, :focus-visible) {
-  color: #fff;
+.portfolio-footer__base .text-link {
+  align-self: start;
+  font-size: inherit;
 }
 
 @media (min-width: 801px) {
@@ -275,8 +209,7 @@ html.has-focus-frame .home-row__strip:focus-visible .home-row__media {
   .focus-frame,
   .site-nav a::after,
   .corner-mark--home::after,
-  .case-more__visual,
-  :is(a) > span[aria-hidden] {
+  :is(.work-card__media, .case-more__visual, .pg-tile__media) {
     transition: none;
   }
 }

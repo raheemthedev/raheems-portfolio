@@ -1,0 +1,274 @@
+/* The site's shared controls: one arrow, one pill, one text link. Loaded right
+   after styles.css on every page, so a page can place them but not redraw them.
+
+   One switch, --on, runs all of it. A link or button is on (1) while it's
+   pointed at or in focus, and off (0) otherwise; everything inside reads the
+   switch. So hover and focus can't drift apart, and a new link or button gets
+   both by using the classes here. */
+
+:root {
+  --on: 0;
+  --controls-time: 500ms;
+  --controls-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:is(a, button, summary) {
+  --on: 0;
+}
+
+:is(a, button, summary):focus-visible {
+  --on: 1;
+}
+
+/* Only where something can hover: a tap on a phone doesn't leave it lit. */
+@media (hover: hover) {
+  :is(a, button, summary):not(:disabled):hover {
+    --on: 1;
+  }
+}
+
+/* Arrow ------------------------------------------------------------------- */
+
+/* One drawn arrow for every link and button:
+     <span class="arrow" aria-hidden="true"></span>
+   It points up and out by default, --up goes back to the top, --left and
+   --right step through things. When its link is on, it leaves the way it's
+   pointing and comes back in from behind. */
+
+.arrow {
+  --turn: -45deg;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 0.86em;
+  height: 0.86em;
+  align-self: center;
+  overflow: hidden;
+  vertical-align: -0.07em;
+  rotate: var(--turn);
+}
+
+.arrow--up {
+  --turn: -90deg;
+}
+
+.arrow--left {
+  --turn: 180deg;
+}
+
+.arrow--right {
+  --turn: 0deg;
+}
+
+.arrow::before,
+.arrow::after {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  content: "";
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M.5 8h14M9 2.4 14.6 8 9 13.6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M.5 8h14M9 2.4 14.6 8 9 13.6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: translate var(--controls-time) var(--controls-soft);
+}
+
+.arrow::before {
+  translate: calc(var(--on) * 115%) 0;
+}
+
+.arrow::after {
+  translate: calc((var(--on) - 1) * 115%) 0;
+}
+
+/* Pill -------------------------------------------------------------------- */
+
+/* <a class="kayak-btn kayak-btn--paper">
+     <span class="kayak-btn__text">Label <span class="arrow" aria-hidden="true"></span></span>
+     <span class="kayak-btn__bg" aria-hidden="true"></span>
+   </a>
+   --paper sits on black, --dark on paper; each fills with its opposite, rising
+   from below. --small and --round are sizes. The hero's Contact me shares the
+   measurements (styles.css). */
+
+.kayak-btn {
+  --pill-rest: #f4f4f1;
+  --pill-on: #080808;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: clamp(46px, 3.35vw, 64px);
+  padding: 0 clamp(22px, 1.55vw, 32px);
+  border: 1px solid color-mix(in srgb, var(--pill-rest) 54%, transparent);
+  border-radius: 999px;
+  overflow: hidden;
+  isolation: isolate;
+  background: transparent;
+  color: var(--pill-rest);
+  font: inherit;
+  font-size: clamp(12px, 0.9vw, 18px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: normal;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--controls-time) ease;
+}
+
+.kayak-btn--dark {
+  --pill-rest: #080808;
+  --pill-on: #f4f4f1;
+}
+
+.kayak-btn--small {
+  min-height: 36px;
+  padding: 0 15px;
+  font-size: clamp(11px, 0.76vw, 14px);
+}
+
+.kayak-btn--round {
+  justify-content: center;
+  width: clamp(46px, 3.35vw, 64px);
+  padding: 0;
+}
+
+.kayak-btn__text {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(28px, 2.4vw, 56px);
+  transition: color 400ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.kayak-btn--small .kayak-btn__text {
+  gap: 12px;
+}
+
+.kayak-btn--round .kayak-btn__text {
+  justify-content: center;
+}
+
+/* An ellipse parked below the pill, clear of it however narrow the button. */
+.kayak-btn__bg {
+  position: absolute;
+  top: 50%;
+  left: -15%;
+  z-index: 0;
+  width: 130%;
+  aspect-ratio: 2 / 1;
+  border-radius: 100%;
+  background: var(--pill-rest);
+  translate: 0 calc((1 - var(--on)) * max(32%, 44px) - var(--on) * 50%);
+  transition: translate 500ms cubic-bezier(0.77, 0, 0.175, 1);
+  pointer-events: none;
+}
+
+.kayak-btn--round .kayak-btn__bg {
+  left: -75%;
+  width: 250%;
+}
+
+.kayak-btn:focus-visible {
+  border-color: var(--pill-rest);
+}
+
+.kayak-btn:focus-visible .kayak-btn__text {
+  color: var(--pill-on);
+}
+
+@media (hover: hover) {
+  .kayak-btn:hover {
+    border-color: var(--pill-rest);
+  }
+
+  .kayak-btn:hover .kayak-btn__text {
+    color: var(--pill-on);
+  }
+}
+
+/* Lines ------------------------------------------------------------------- */
+
+/* Every underline draws in from the left and leaves to the right. A text link
+   rests on a faint one; titles and names have none until they're on. */
+.text-link,
+.line-link {
+  --line-rest: 0%;
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(
+      color-mix(in srgb, currentColor var(--line-rest), transparent),
+      color-mix(in srgb, currentColor var(--line-rest), transparent)
+    );
+  background-position:
+    calc((1 - var(--on)) * 100%) 100%,
+    0 100%;
+  background-size:
+    calc(var(--on) * 100%) 1px,
+    100% 1px;
+  background-repeat: no-repeat;
+  transition: background-size var(--controls-time) var(--controls-soft);
+}
+
+.line-link {
+  width: fit-content;
+}
+
+/* Text link --------------------------------------------------------------- */
+
+/* <a class="text-link">Label <span class="arrow" aria-hidden="true"></span></a>
+   Labels on this site are in capitals; links are not, so they read as links. */
+.text-link {
+  --line-rest: 32%;
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5em;
+  width: fit-content;
+  padding-bottom: 4px;
+  font-size: clamp(12px, 0.85vw, 15px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-decoration: none;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* Small words, easy targets. */
+.text-link::before {
+  position: absolute;
+  inset: -12px -10px;
+  content: "";
+}
+
+/* Plus and close ---------------------------------------------------------- */
+
+/* Where there's nowhere to point, the sign gives a quarter turn instead. */
+.quarter-turn {
+  display: inline-block;
+  rotate: calc(var(--on) * 90deg);
+  transition: rotate var(--controls-time) var(--controls-soft);
+}
+
+@media (forced-colors: active) {
+  .arrow::before,
+  .arrow::after {
+    background: LinkText;
+    forced-color-adjust: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow::before,
+  .arrow::after,
+  .kayak-btn__bg,
+  .text-link,
+  .line-link,
+  .quarter-turn {
+    transition: none;
+  }
+}
