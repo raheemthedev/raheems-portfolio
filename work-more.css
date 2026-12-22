@@ -1,0 +1,51 @@
+/* The Work page's way into the playground, and its link to the tools. */
+
+/* More work: the way into the playground. ------------------------------- */
+
+.work-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(28px, 4vw, 80px);
+  align-items: end;
+  margin-top: clamp(100px, 10vw, 200px);
+  padding-top: clamp(28px, 2.4vw, 44px);
+  border-top: 1px solid rgba(8, 8, 8, 0.18);
+}
+
+.work-more__label {
+  margin: 0 0 clamp(18px, 1.6vw, 28px);
+  color: rgba(8, 8, 8, 0.62);
+  font-size: clamp(12px, 0.84vw, 15px);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.work-more h2 {
+  max-width: 13ch;
+  margin: 0;
+  color: var(--headline);
+  font-size: clamp(40px, 5vw, 104px);
+  font-weight: 500;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+}
+
+.work-more .kayak-btn {
+  align-self: end;
+}
+
+/* A quiet pointer to the tools on the homepage. */
+.work-tools-link {
+  margin-left: 1.4em;
+  color: var(--ink);
+}
+
+@media (max-width: 800px) {
+  .work-more {
+    grid-template-columns: 1fr;
+  }
+
+  .work-tools-link {
+    margin-left: 0.8em;
+  }
+}

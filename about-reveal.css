@@ -652,8 +652,6 @@
 }
 
 .about-story-hero__base a {
-  padding-bottom: 4px;
-  border-bottom: 1px solid currentColor;
   color: #f4f4f1;
 }
 
@@ -1005,8 +1003,6 @@
 }
 
 .home-about-reveal__base a {
-  padding-bottom: 4px;
-  border-bottom: 1px solid currentColor;
   color: #f4f4f1;
 }
 

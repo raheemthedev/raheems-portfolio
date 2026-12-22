@@ -1,0 +1,215 @@
+/* Focus, press and the site-wide hover touches (states.ts). Loaded last; the
+   arrow, pill and text link themselves are in controls.css. */
+
+a,
+button,
+summary,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgba(128, 128, 128, 0.36);
+}
+
+/* Focus ------------------------------------------------------------------- */
+
+/* The fallback, wherever the frame isn't running. */
+:where(a, button, summary, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+
+html.has-focus-frame :focus-visible:not(input, textarea, select, [contenteditable="true"]),
+html.has-focus-frame .home-row__strip:focus-visible .home-row__media {
+  outline: none !important;
+}
+
+/* The page's own frame, drawn small around whatever is in focus. */
+.focus-frame {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  color: #fff;
+  mix-blend-mode: difference;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.focus-frame.is-shown {
+  opacity: 1;
+}
+
+.focus-frame i {
+  position: absolute;
+  font-family: "Marcellus", Georgia, serif;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1;
+}
+
+.focus-frame i:nth-child(-n + 2) {
+  bottom: calc(100% + 5px);
+}
+
+.focus-frame i:nth-child(n + 3) {
+  top: calc(100% + 4px);
+}
+
+.focus-frame i:nth-child(odd) {
+  left: -2px;
+}
+
+.focus-frame i:nth-child(even) {
+  right: -2px;
+}
+
+.focus-frame.is-bare i {
+  opacity: 0;
+}
+
+/* Menu and home ----------------------------------------------------------- */
+
+/* Small words, easy targets. */
+.site-nav a::before,
+.corner-mark--home::before,
+.work-filter::before {
+  position: absolute;
+  inset: -14px -16px;
+  content: "";
+}
+
+.work-filter {
+  position: relative;
+}
+
+.work-filter::before {
+  inset: -12px -8px;
+}
+
+/* The shortcut letter lights up with its link, or when its key is pressed. */
+.site-nav span {
+  transition: color 300ms ease;
+}
+
+.site-nav a:hover span,
+.site-nav a:focus-visible span,
+.site-nav a.is-pressed span {
+  color: currentColor;
+}
+
+.site-nav a.is-pressed::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.site-nav a::after,
+.corner-mark--home::after {
+  transition: transform var(--controls-time) var(--controls-soft);
+}
+
+.corner-mark--home::after {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  left: 0;
+  height: 2px;
+  background: currentColor;
+  content: "";
+  transform: scaleX(0);
+  transform-origin: right;
+}
+
+.corner-mark--home:hover::after,
+.corner-mark--home:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Words that change colour all take the same time over it. */
+.work-filter,
+.work-view-button,
+.case-chapters a,
+.case-mobile-chapters a {
+  transition-duration: 300ms;
+}
+
+/* Project cards ----------------------------------------------------------- */
+
+/* Every image that opens something lifts by the same amount, and its title is
+   underlined. */
+:is(.work-card__media, .case-more__visual, .pg-tile__media) {
+  transform: translate3d(0, calc(var(--on) * -5px), 0);
+  transition: transform 700ms var(--controls-soft);
+}
+
+.work-card__heading .arrow {
+  margin-left: 0.25em;
+}
+
+.case-more__visual {
+  overflow: hidden;
+  border-radius: clamp(7px, 0.65vw, 12px);
+}
+
+.case-dossier__credits summary {
+  transition: color 300ms ease;
+}
+
+.case-dossier__credits summary:is(:hover, :focus-visible) {
+  color: #fff;
+}
+
+/* Playground -------------------------------------------------------------- */
+
+/* The corners and menu step out while a work is open, clear of its buttons. */
+.playground-page :is(.site-header, .corner-mark) {
+  transition: opacity 300ms ease;
+}
+
+.playground-page :is(.site-header, .corner-mark)[inert] {
+  opacity: 0;
+}
+
+/* Footer ------------------------------------------------------------------ */
+
+/* Like the list: the one you're on stays, the rest step back. */
+.portfolio-footer__socials a {
+  transition:
+    opacity 350ms ease,
+    background-size var(--controls-time) var(--controls-soft);
+}
+
+.portfolio-footer__socials:has(a:is(:hover, :focus-visible)) a:not(:hover, :focus-visible) {
+  opacity: 0.45;
+}
+
+.portfolio-footer__base .text-link {
+  align-self: start;
+  font-size: inherit;
+}
+
+@media (min-width: 801px) {
+  /* Clear of "Ra" at the top, and of "e" and "m" along the foot. */
+  .portfolio-footer__lead {
+    top: max(80px, 9.4%);
+  }
+
+  .portfolio-footer__base {
+    right: calc(clamp(24px, 1.67vw, 30px) + 2.8vw);
+    left: calc(clamp(24px, 1.67vw, 30px) + 2.8vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-frame,
+  .site-nav a::after,
+  .corner-mark--home::after,
+  :is(.work-card__media, .case-more__visual, .pg-tile__media) {
+    transition: none;
+  }
+}

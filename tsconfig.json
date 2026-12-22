@@ -21,11 +21,12 @@
     "playground.ts",
     "index-list.ts",
     "hero-modes.ts",
-    "archive.ts",
     "corner-marks.ts",
     "shape.ts",
     "about-intro.ts",
     "footer-wordmark.ts",
-    "home-layouts.ts"
+    "home-layouts.ts",
+    "tools.ts",
+    "states.ts"
   ]
 }

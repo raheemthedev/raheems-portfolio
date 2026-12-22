@@ -111,35 +111,6 @@ html.is-cue-aiming * {
   translate: 0 105%;
 }
 
-/* Temporary picker for comparing them. */
-.footer-modes {
-  position: absolute;
-  top: 36%;
-  left: 1.5%;
-  z-index: 3;
-  display: flex;
-  padding: 4px;
-  border-radius: 999px;
-  background: #f4f4f1;
-}
-
-.footer-modes button {
-  padding: 0.7em 1em;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: rgba(8, 8, 8, 0.6);
-  font: inherit;
-  font-size: 12px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.footer-modes button[aria-pressed="true"] {
-  background: #080808;
-  color: #f4f4f1;
-}
-
 .portfolio-footer__clock {
   font-variant-numeric: tabular-nums;
 }

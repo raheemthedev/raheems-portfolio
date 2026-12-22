@@ -27,6 +27,9 @@ document.addEventListener("keydown", (event) => {
     if (!link)
         return;
     event.preventDefault();
+    // Seen as well as felt: the link lights as if it had been pressed.
+    link.classList.add("is-pressed");
+    window.setTimeout(() => link.classList.remove("is-pressed"), 700);
     link.click();
 });
 const footerReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
