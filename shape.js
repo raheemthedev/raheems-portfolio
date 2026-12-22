@@ -26,6 +26,16 @@ const mountShapeList = (list) => {
             pointing = true;
             focus(n);
         });
+        // So does reaching it with the keyboard.
+        item.addEventListener("focusin", (event) => {
+            if (!event.target.matches(":focus-visible"))
+                return;
+            pointing = true;
+            focus(n);
+        });
+        item.addEventListener("focusout", () => {
+            pointing = false;
+        });
     });
     list.querySelector(".shape-list__items")?.addEventListener("pointerleave", () => {
         pointing = false;

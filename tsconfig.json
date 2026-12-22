@@ -26,6 +26,7 @@
     "about-intro.ts",
     "footer-wordmark.ts",
     "home-layouts.ts",
-    "tools.ts"
+    "tools.ts",
+    "states.ts"
   ]
 }

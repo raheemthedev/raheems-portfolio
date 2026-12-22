@@ -176,15 +176,24 @@ const showTile = (index, direction = 0) => {
     if (direction !== 0)
         lightboxMedia.classList.add("is-swapping");
 };
+// While it's open, the page behind is out of reach of the keyboard.
+const holdPage = (held) => {
+    [...document.body.children].forEach((child) => {
+        if (child instanceof HTMLElement && child !== lightbox && !child.matches("script, .focus-frame, [role='status']"))
+            child.inert = held;
+    });
+};
 const openLightbox = (index, trigger) => {
     lastFocused = trigger;
     showTile(index);
     lightbox.classList.add("is-open");
+    holdPage(true);
     document.body.style.overflow = "hidden";
     lightboxClose?.focus();
 };
 const closeLightbox = () => {
     lightbox.classList.remove("is-open");
+    holdPage(false);
     document.body.style.overflow = "";
     activeTile = -1;
     lastFocused?.focus();

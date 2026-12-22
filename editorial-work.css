@@ -180,7 +180,7 @@
 .work-archive[data-view="grid"] .work-view-toggle { border-color: rgba(8,8,8,.24); }
 .work-archive[data-view="grid"] .work-view-button { color: rgba(8,8,8,.56); }
 .work-archive[data-view="grid"] .work-view-button:hover,
-.work-archive[data-view="grid"] .work-view-button:focus-visible,
+.work-archive[data-view="grid"] .work-view-button:focus-visible { color: #080808; }
 .work-archive[data-view="grid"] .work-view-button.is-active { background: #080808; color: #f4f4f1; }
 
 .work-archive[data-view="grid"] .work-card__heading {

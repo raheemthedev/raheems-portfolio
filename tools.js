@@ -2,21 +2,16 @@
 // Tools & plugins on the homepage, right after What I shape: what I make for
 // clients, then what I've made for other designers. It sits on the same
 // columns and speaks the same way: the one in focus is ink, the rest are grey.
-// Edit the list below; both layouts read it.
-// Being chosen with ?tools=<option> (Sentence is the default):
-//   sentence — one large sentence naming the tools, each with its mark; the
-//              one in focus is spelled out on a single line underneath.
-//   window   — the names beside a small stack of app windows; choosing a name
-//              (or a window behind) brings that window to the front.
+// One large sentence names the tools, each with its mark; the one in focus is
+// spelled out on a single line underneath, and the large mark on the left
+// takes its shape. Edit the list below.
 // Placeholders until the real tools are in.
 const tools = [
-    { name: "Tool one", kind: "Figma plugin", version: "v1.2", about: "One line on what it does and who it’s for.", mark: "circle", tone: "ink" },
-    { name: "Tool two", kind: "Web tool", version: "v1.0", about: "One line on what it does and who it’s for.", mark: "square", tone: "stone" },
-    { name: "Tool three", kind: "Plugin", version: "v0.4", about: "One line on what it does and who it’s for.", mark: "triangle", tone: "paper" },
+    { name: "Tool one", kind: "Figma plugin", version: "v1.2", about: "One line on what it does and who it’s for.", mark: "circle" },
+    { name: "Tool two", kind: "Web tool", version: "v1.0", about: "One line on what it does and who it’s for.", mark: "square" },
+    { name: "Tool three", kind: "Plugin", version: "v0.4", about: "One line on what it does and who it’s for.", mark: "triangle" },
 ];
-const toolsOptions = ["sentence", "window"];
 const toolsRoot = document.querySelector("[data-tools]");
-const toolsStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const toolShapes = {
     circle: '<circle r="9" />',
     square: '<rect x="-8" y="-8" width="16" height="16" />',
@@ -26,8 +21,25 @@ const toolMark = (tool) => `<svg class="tool-mark" viewBox="-9.5 -9.5 19 19" ari
 const toolLink = (tool) => tool.href
     ? `<a class="tools-open" href="${tool.href}">Open ${tool.name} <span aria-hidden="true">↗</span></a>`
     : `<span class="tools-open tools-open--soon">Soon</span>`;
-/* Sentence ---------------------------------------------------------------- */
-const mountToolsSentence = (root) => {
+// The large mark: every shape is drawn with the same points, one every few
+// degrees from the middle out, so one can turn into another.
+const toolMarkPoints = 72;
+const toolOutline = (mark) => {
+    const reach = {
+        circle: () => 46,
+        square: (angle) => 40 / Math.max(Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle))),
+        // Three sides: the distance to whichever one this direction meets.
+        triangle: (angle) => 27 / Math.max(...[90, 210, 330].map((side) => Math.cos(angle - (side * Math.PI) / 180))),
+    }[mark];
+    const middle = mark === "triangle" ? 59 : 50;
+    const points = Array.from({ length: toolMarkPoints }, (_, n) => {
+        const angle = (n / toolMarkPoints) * Math.PI * 2 - Math.PI / 2;
+        const distance = reach(angle);
+        return `${(50 + Math.cos(angle) * distance).toFixed(2)}% ${(middle + Math.sin(angle) * distance).toFixed(2)}%`;
+    });
+    return `polygon(${points.join(", ")})`;
+};
+const mountTools = (root) => {
     const name = (tool, n) => {
         // The mark and the first word stay together when the line breaks.
         const [first, ...rest] = tool.name.split(" ");
@@ -39,7 +51,10 @@ const mountToolsSentence = (root) => {
     const names = tools.map(name);
     const joined = names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
     root.innerHTML = `
-    <p class="tools__label">/ Tools &amp; plugins</p>
+    <div class="tools__side">
+      <p class="tools__label">/ Tools &amp; plugins</p>
+      <span class="tools__mark" aria-hidden="true"></span>
+    </div>
     <div class="tools-sentence">
       <p class="tools-sentence__text">Off the clock, I build small tools for designers: ${joined}.</p>
       <div class="tools-sentence__details" aria-live="polite">
@@ -53,11 +68,13 @@ const mountToolsSentence = (root) => {
     </div>`;
     const links = [...root.querySelectorAll(".tools-sentence__name")];
     const details = [...root.querySelectorAll(".tools-sentence__detail")];
+    const mark = root.querySelector(".tools__mark");
     let active = -1;
     const focus = (n) => {
         if (n === active)
             return;
         active = n;
+        mark.style.clipPath = toolOutline(tools[n].mark);
         links.forEach((link, m) => link.classList.toggle("is-active", m === n));
         details.forEach((detail, m) => {
             detail.classList.toggle("is-shown", m === n);
@@ -80,6 +97,13 @@ const mountToolsSentence = (root) => {
             if (event.pointerType === "mouse")
                 focus(n);
         });
+        // Names with nowhere to go yet still answer Enter and Space.
+        link.addEventListener("keydown", (event) => {
+            if (tools[n].href || (event.key !== "Enter" && event.key !== " "))
+                return;
+            event.preventDefault();
+            focus(n);
+        });
         link.addEventListener("focus", () => {
             if (link.matches(":focus-visible"))
                 focus(n);
@@ -87,146 +111,5 @@ const mountToolsSentence = (root) => {
     });
     focus(0);
 };
-/* Window ------------------------------------------------------------------ */
-const toolFieldColumns = 11;
-const toolFieldRows = 7;
-const toolFieldGap = 28;
-// A field of the tool's mark, standing in for a screenshot.
-const toolField = (tool) => {
-    const marks = Array.from({ length: toolFieldColumns * toolFieldRows }, () => `<g>${toolShapes[tool.mark]}</g>`).join("");
-    const width = toolFieldColumns * toolFieldGap;
-    const height = toolFieldRows * toolFieldGap;
-    return `<svg class="tools-window__field" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${marks}</svg>`;
-};
-// The marks swell around a point, which drifts after the cursor.
-const moveToolField = (view, field, n) => {
-    const marks = [...field.querySelectorAll("g")];
-    const rest = { x: [0.3, 0.68, 0.5][n % 3] * toolFieldColumns, y: [0.62, 0.4, 0.55][n % 3] * toolFieldRows };
-    const at = { ...rest };
-    let to = { ...rest };
-    let frame = 0;
-    const draw = () => {
-        at.x += (to.x - at.x) * 0.08;
-        at.y += (to.y - at.y) * 0.08;
-        marks.forEach((mark, i) => {
-            const x = (i % toolFieldColumns) + 0.5;
-            const y = Math.floor(i / toolFieldColumns) + 0.5;
-            const near = Math.exp(-((x - at.x) ** 2 + (y - at.y) ** 2) / 7);
-            mark.setAttribute("transform", `translate(${x * toolFieldGap} ${y * toolFieldGap}) scale(${(0.16 + near * 0.98).toFixed(3)})`);
-        });
-        frame = Math.hypot(to.x - at.x, to.y - at.y) > 0.01 ? requestAnimationFrame(draw) : 0;
-    };
-    const go = (point) => {
-        to = point;
-        if (!frame)
-            frame = requestAnimationFrame(draw);
-    };
-    draw();
-    if (toolsStill)
-        return;
-    view.addEventListener("pointermove", (event) => {
-        if (event.pointerType !== "mouse")
-            return;
-        const matrix = field.getScreenCTM();
-        if (!matrix)
-            return;
-        const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-        go({ x: point.x / toolFieldGap, y: point.y / toolFieldGap });
-    });
-    view.addEventListener("pointerleave", () => go({ ...rest }));
-};
-const mountToolsWindow = (root) => {
-    root.innerHTML = `
-    <p class="tools__label">/ Tools &amp; plugins</p>
-    <div class="tools-window__side">
-      <p class="tools-window__intro">Off the clock, I build small tools for designers.</p>
-      <ul class="tools-window__names">
-        ${tools.map((tool, n) => `
-          <li><button class="tools-window__name" type="button" data-n="${n}" aria-pressed="false">${tool.name}</button></li>`).join("")}
-      </ul>
-    </div>
-    <div class="tools-window__stack" style="--count: ${tools.length}">
-      ${tools.map((tool, n) => `
-        <article class="tools-window" data-n="${n}" data-tone="${tool.tone}" aria-label="${tool.name}">
-          <header class="tools-window__bar">
-            <span class="tools-window__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span>${tool.name}</span>
-            <span class="tools-window__version">${tool.version}</span>
-          </header>
-          <div class="tools-window__view">
-            ${tool.image ? `<img src="${tool.image}" alt="" loading="lazy" decoding="async" />` : toolField(tool)}
-          </div>
-          <footer class="tools-window__foot">
-            <p><span class="tools__kind">${tool.kind}</span>${tool.about}</p>
-            ${toolLink(tool)}
-          </footer>
-        </article>`).join("")}
-    </div>`;
-    const names = [...root.querySelectorAll(".tools-window__name")];
-    const windows = [...root.querySelectorAll(".tools-window")];
-    // Front to back. Choosing one brings it forward; the rest keep their order.
-    let order = windows.map((_, n) => n);
-    const bring = (n) => {
-        order = [n, ...order.filter((m) => m !== n)];
-        order.forEach((m, depth) => {
-            windows[m].style.setProperty("--depth", String(depth));
-            windows[m].classList.toggle("is-front", depth === 0);
-            windows[m].querySelector(".tools-window__foot").inert = depth !== 0;
-            names[m].setAttribute("aria-pressed", String(depth === 0));
-        });
-    };
-    names.forEach((name, n) => {
-        name.addEventListener("click", () => bring(n));
-        name.addEventListener("pointerenter", (event) => {
-            if (event.pointerType === "mouse" && order[0] !== n)
-                bring(n);
-        });
-    });
-    windows.forEach((view, n) => {
-        view.addEventListener("click", () => {
-            if (order[0] !== n)
-                bring(n);
-        });
-        const field = view.querySelector(".tools-window__field");
-        if (field)
-            moveToolField(view, field, n);
-    });
-    bring(0);
-};
-/* Choosing ---------------------------------------------------------------- */
-if (toolsRoot) {
-    const asked = new URLSearchParams(window.location.search).get("tools");
-    const mount = (option) => {
-        toolsRoot.dataset.option = option;
-        ({ sentence: mountToolsSentence, window: mountToolsWindow })[option](toolsRoot);
-    };
-    // Temporary picker for comparing them, shown while the section is in view.
-    const picker = document.createElement("div");
-    picker.className = "tools-picker";
-    picker.setAttribute("role", "group");
-    picker.setAttribute("aria-label", "Tools layout");
-    picker.innerHTML = toolsOptions
-        .map((option) => `<button type="button" data-option="${option}">${option.charAt(0).toUpperCase() + option.slice(1)}</button>`)
-        .join("");
-    document.body.append(picker);
-    const choose = (option) => {
-        mount(option);
-        picker.querySelectorAll("button").forEach((button) => {
-            button.setAttribute("aria-pressed", String(button.dataset.option === option));
-        });
-    };
-    picker.addEventListener("click", (event) => {
-        const option = event.target.closest("button")?.dataset.option;
-        if (!option)
-            return;
-        choose(option);
-        const url = new URL(window.location.href);
-        url.searchParams.set("tools", option);
-        url.hash = "tools";
-        window.history.replaceState(null, "", url);
-    });
-    choose(toolsOptions.find((option) => option === asked) ?? "sentence");
-    new IntersectionObserver(([entry]) => {
-        picker.classList.toggle("is-shown", entry.isIntersecting);
-    }, { rootMargin: "-25% 0px" }).observe(toolsRoot);
-}
+if (toolsRoot)
+    mountTools(toolsRoot);

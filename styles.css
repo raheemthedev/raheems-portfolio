@@ -414,7 +414,7 @@
 }
 
 .work-archive[data-view="grid"] .work-view-button:hover,
-.work-archive[data-view="grid"] .work-view-button:focus-visible,
+.work-archive[data-view="grid"] .work-view-button:focus-visible { color: #080808; }
 .work-archive[data-view="grid"] .work-view-button.is-active {
   background: #f4f4f1;
   color: #080808;
@@ -1549,7 +1549,10 @@ body.is-loader-active .project-stage {
 }
 
 .work-view-button:hover,
-.work-view-button:focus-visible,
+.work-view-button:focus-visible {
+  color: var(--ink);
+}
+
 .work-view-button.is-active {
   background: var(--ink);
   color: var(--paper);
@@ -2569,13 +2572,14 @@ body.is-loader-active .project-stage {
    that rises to cover it on hover — brand-black/peach on Kayak, paper/ink here. */
 .kayak-btn__bg {
   position: absolute;
-  left: 0;
+  left: -15%;
   top: 50%;
-  width: 100%;
+  width: 130%;
   aspect-ratio: 2 / 1;
   border-radius: 100%;
   z-index: 0;
-  transform: translateY(32%);
+  /* Always clear of the pill at rest, however narrow the button. */
+  transform: translateY(max(32%, 44px));
   transition: transform .5s cubic-bezier(.77, 0, .175, 1);
   will-change: transform;
   pointer-events: none;
