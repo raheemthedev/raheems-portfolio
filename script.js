@@ -262,15 +262,17 @@ const finishSiteLoader = async (fadeDuration = 140) => {
     siteLoader.remove();
 };
 const runSiteLoader = async () => {
-    if (window.location.hash === "#contact") {
+    // Links from other pages straight to a section skip the intro.
+    const { hash } = window.location;
+    if (hash === "#contact" || hash === "#tools") {
         await finishSiteLoader(0);
         requestAnimationFrame(() => {
-            const contactTarget = document.querySelector("#contact");
-            if (!contactTarget)
+            const sectionTarget = document.querySelector(hash);
+            if (!sectionTarget)
                 return;
             const inlineScrollBehavior = document.documentElement.style.scrollBehavior;
             document.documentElement.style.scrollBehavior = "auto";
-            contactTarget.scrollIntoView();
+            sectionTarget.scrollIntoView();
             requestAnimationFrame(() => {
                 document.documentElement.style.scrollBehavior = inlineScrollBehavior;
             });
