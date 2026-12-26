@@ -42,12 +42,27 @@ html.has-motion [data-rise]:not(.is-rising, .is-risen) {
   visibility: hidden;
 }
 
-/* A little room above and below, so tall and hanging letters aren't cut. */
+/* A little room above and below, so tall and hanging letters aren't cut. The
+   margins take it all back on one side only: between two lines they'd collapse
+   into each other, and the lines would sit too far apart until it's over. */
 .rise-line {
   display: block;
-  margin: -0.14em -0.1em -0.2em;
+  margin: 0 -0.1em -0.34em;
   padding: 0.14em 0.1em 0.2em;
   overflow: clip;
+}
+
+/* Keeps those margins inside the headline, so its height never changes. */
+[data-rise].is-rising {
+  display: flow-root;
+}
+
+.rise-line:first-child {
+  margin-top: -0.14em;
+}
+
+.rise-line:last-child {
+  margin-bottom: -0.2em;
 }
 
 .rise-line > span {

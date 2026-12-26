@@ -17,7 +17,6 @@ const isFlipProject = project.number === "01";
 const isBotanicaProject = project.number === "02";
 const hasProjectAssets = isFlipProject || isBotanicaProject;
 const projectSubtitle = isFlipProject ? "A familiar gesture. A new identity." : isBotanicaProject ? "Organic forms. Digital expression." : "A project in progress.";
-document.documentElement.dataset.project = project.number;
 document.title = `${project.title} — Raheem case study`;
 const media = (className, label, inner = "") => `
   <figure class="case-media ${className}">
@@ -127,7 +126,7 @@ const botanicaGallery = `
   ${storyChapter("reflection")}
 `;
 const galleryMarkup = isFlipProject
-    ? `${flipAsset("LCover", "Flip cryptocurrency exchange brand identity cover", true)}${flipGallery}`
+    ? `${flipOpening(project, projectSubtitle, storyChapters[0])}${flipAsset("LCover", "Flip cryptocurrency exchange brand identity cover", true)}${flipGallery}`
     : isBotanicaProject
         ? `${botanicaAsset("l4-cover.jpg", "Electronic Botanica generative art exhibition identity cover")}<header class="case-mobile-intro"><h1>${project.title}</h1><p>${projectSubtitle}</p><small>${project.discipline} · ${project.year}</small></header>${botanicaGallery}`
         : `
@@ -167,7 +166,6 @@ const projectDetails = `<details class="case-dossier__credits"><summary>Project 
 // Flip opens with its coin and brief, which already carry the page's title.
 const sidebarTitle = isFlipProject ? `<h2>${project.title}</h2>` : `<h1>${project.title}</h1>`;
 content.innerHTML = `
-  ${isFlipProject ? flipOpening(project, projectSubtitle, storyChapters[0]) : ""}
   <article class="case-showcase case-showcase--${project.number}">
     <div class="case-project">
       <aside class="case-dossier" aria-label="${project.title} project brief">
