@@ -183,12 +183,16 @@ if (worldSection && worldCollage && worldTitle && worldSticky && worldCards.leng
         const isMobile = stageWidth <= 800;
         const desktopWidths = [.42, .36, .45, .39, .43, .37, .41, .35, .44, .38, .42, .36];
         const desktopHeights = [.54, .47, .58, .5, .55, .46, .52, .45, .57, .49, .54, .46];
-        const mobileWidths = [.65, .58, .69, .61, .66, .57, .64, .56, .68, .6, .65, .57];
+        // On a phone the frames take what the line at the left leaves, and each
+        // caption goes under its frame (screens.css).
+        const mobileWidths = [.94, .84, 1, .88, .95, .82, .92, .81, .98, .87, .94, .82];
+        const mobileLeft = 48;
+        const mobileRoom = stageWidth - mobileLeft - 20;
         const mobileHeights = [.46, .39, .5, .42, .47, .38, .45, .38, .49, .41, .46, .38];
         metrics = worldCards.map((card, index) => {
-            const width = stageWidth * (isMobile ? mobileWidths[index] ?? .56 : desktopWidths[index] ?? .32);
+            const width = isMobile ? mobileRoom * (mobileWidths[index] ?? .8) : stageWidth * (desktopWidths[index] ?? .32);
             const height = stageHeight * (isMobile ? mobileHeights[index] ?? .36 : desktopHeights[index] ?? .4);
-            const x = stageWidth * (isMobile ? .6 : .58);
+            const x = isMobile ? mobileLeft + width * .5 : stageWidth * .58;
             const y = 0;
             card.style.width = `${width.toFixed(2)}px`;
             card.style.height = `${height.toFixed(2)}px`;
@@ -210,12 +214,12 @@ if (worldSection && worldCollage && worldTitle && worldSticky && worldCards.leng
                 caption.style.textAlign = placeRight ? "left" : "right";
             }
             else if (caption) {
-                caption.style.width = `${Math.min(stageWidth * .34, 180).toFixed(2)}px`;
-                caption.style.left = "auto";
-                caption.style.right = "14px";
+                caption.style.width = `${width.toFixed(2)}px`;
+                caption.style.left = `${mobileLeft}px`;
+                caption.style.right = "auto";
                 caption.style.bottom = "auto";
                 caption.style.top = "0px";
-                caption.style.textAlign = "right";
+                caption.style.textAlign = "left";
             }
             return { width, height, x, y };
         });
@@ -231,7 +235,7 @@ if (worldSection && worldCollage && worldTitle && worldSticky && worldCards.leng
         const titleExit = ease((rawProgress - .05) / .13);
         const trackReveal = ease((rawProgress - .12) / .11);
         const trackProgress = clamp((rawProgress - .15) / .79);
-        const cardGap = stageHeight * (stageWidth <= 800 ? .085 : .11);
+        const cardGap = stageWidth <= 800 ? Math.max(stageHeight * .085, 92) : stageHeight * .11;
         const startY = stageHeight * .55;
         const cardCenters = metrics.reduce((centers, metric, index) => {
             if (index === 0) {
@@ -266,7 +270,9 @@ if (worldSection && worldCollage && worldTitle && worldSticky && worldCards.leng
             if (!metric)
                 return;
             const centerY = cardCenters[index] - sequenceOffset;
-            const captionOffset = [-metric.height * .37, -42, metric.height * .22][index % 3];
+            const captionOffset = stageWidth <= 800
+                ? metric.height * .5 + 8
+                : [-metric.height * .37, -42, metric.height * .22][index % 3];
             const visible = trackReveal > .2 && centerY > -metric.height && centerY < stageHeight + metric.height;
             const focusDistance = clamp(Math.abs(centerY - stageHeight * .5) / (stageHeight * .58));
             const focus = ease(1 - focusDistance);

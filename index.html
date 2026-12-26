@@ -48,6 +48,7 @@
     </noscript>
     <link rel="stylesheet" href="site-details.css?v=20261226-arrive" />
     <link rel="stylesheet" href="states.css?v=20261226-arrive" />
+    <link rel="stylesheet" href="screens.css?v=20261226-screens" />
     <script>
       // The opener always opens on the top of the page. After a reload the browser
       // would put people back where they were, and asking it not to only works
@@ -57,11 +58,12 @@
     <script>
       // Which homepage layout (home-layouts.ts), settled before anything draws.
       // Row is the default; the hero switch moves between Row, Horizon and Field.
+      // Small screens have no switch (screens.css), so they always get Row.
       (function () {
         var layouts = ["hero", "work", "feature", "row"];
         var requested = new URLSearchParams(window.location.search).get("home");
         var stored = null;
-        try { stored = window.localStorage.getItem("raheem-home-layout"); } catch (error) {}
+        if (!window.matchMedia("(max-width: 1000px)").matches) try { stored = window.localStorage.getItem("raheem-home-layout"); } catch (error) {}
         document.documentElement.dataset.home = layouts.indexOf(requested) >= 0 ? requested : layouts.indexOf(stored) >= 0 ? stored : "row";
       })();
     </script>
@@ -275,14 +277,14 @@
     <script src="script.js?v=20261226-top2"></script>
     <script src="index-list.js?v=20261024-3"></script>
     <script src="hero-modes.js?v=20261031-1"></script>
-    <script src="navigation.js?v=20261226-arrive"></script>
+    <script src="navigation.js?v=20261226-screens"></script>
     <script src="footer-wordmark.js?v=20261222-states"></script>
     <script src="projects-data.js?v=20261025-perf"></script>
-    <script src="shape.js?v=20261222-c4"></script>
+    <script src="shape.js?v=20261226-screens"></script>
     <script src="tools.js?v=20261226-arrive"></script>
     <script src="home-layouts.js?v=20261226-arrive"></script>
     <script src="corner-marks.js?v=20261025-perf"></script>
-    <script src="tone.js?v=20261226-arrive"></script>
+    <script src="tone.js?v=20261226-screens"></script>
     <script src="motion.js?v=20261226-arrive"></script>
     <script src="states.js?v=20261226-arrive"></script>
   </body>

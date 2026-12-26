@@ -108,6 +108,8 @@ const mountFlip = (root) => {
     const act = root.querySelector(".flip-act");
     const canvas = root.querySelector(".flip-stage__coin");
     const stage = root.querySelector(".flip-stage");
+    const title = root.querySelector(".flip-open h1");
+    const facts = root.querySelector(".flip-open__facts");
     const button = root.querySelector(".flip-coin");
     const says = root.querySelector(".flip-coin__says");
     const words = [...root.querySelectorAll(".flip-words")];
@@ -126,6 +128,8 @@ const mountFlip = (root) => {
     // How far down the page it starts, and so how much of it shows at first.
     let head = 0;
     let view = 0;
+    // Where the coin can rest on a narrow screen: under the facts, over the name.
+    let clear = { top: 0, room: 0 };
     let scroll = 0;
     let target = 0;
     let tipped = 0;
@@ -140,6 +144,8 @@ const mountFlip = (root) => {
         head = act.getBoundingClientRect().top + window.scrollY;
         view = height - head;
         act.style.setProperty("--flip-head", `${head}px`);
+        const top = facts ? facts.offsetTop + facts.offsetHeight : 0;
+        clear = { top, room: (title?.offsetTop ?? view) - top };
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
         context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -163,9 +169,10 @@ const mountFlip = (root) => {
         const third = ease(between(scroll, 1.95, 2.55));
         const grow = between(scroll, 2.72, 3.55);
         const small = narrow ? Math.min(width * 0.25, height * 0.17) : Math.min(width * 0.118, height * 0.22);
-        const large = narrow ? Math.min(width * 0.35, view * 0.185) : Math.min(width * 0.18, view * 0.36);
+        const large = narrow ? Math.max(48, Math.min(width * 0.35, (clear.room - 62) / 2.1)) : Math.min(width * 0.18, view * 0.36);
         const restX = width * (narrow ? 0.56 : 0.72);
-        const restY = view * (narrow ? 0.42 : 0.46);
+        // Centred there with its caption, which sits just below it.
+        const restY = narrow ? clear.top + (clear.room - large * 0.16 - 20) / 2 : view * 0.46;
         let lift = 0;
         let spun = 0;
         if (toss) {

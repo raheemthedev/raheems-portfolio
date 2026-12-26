@@ -814,7 +814,7 @@
 
 /* Narrow screens -------------------------------------------------------------- */
 
-@media (max-width: 760px) {
+@media (max-width: 1000px) {
   .about-personal[data-intro="lens"] .intro-lens {
     cursor: auto;
   }

@@ -32,7 +32,7 @@ const aboutNoteEndpoint = "https://formspree.io/f/moeejevw";
 const aboutIntroMail = "animashaunraheem05@gmail.com";
 const aboutIntroSection = document.querySelector<HTMLElement>(".about-personal");
 const aboutIntroStill = window.matchMedia("(prefers-reduced-motion: reduce)");
-const aboutIntroWide = window.matchMedia("(min-width: 761px)");
+const aboutIntroWide = window.matchMedia("(min-width: 1001px)");
 
 const aboutIntroClamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 const aboutIntroSmooth = (value: number) => value * value * (3 - 2 * value);
@@ -604,6 +604,8 @@ if (aboutIntroSection) {
       loop.wake();
       // Focus once it has landed, so the page doesn't jump to it mid-fall.
       window.setTimeout(() => field?.focus({ preventScroll: true }), aboutIntroStill.matches ? 0 : 500);
+      // Stacked, it's brought to the middle, clear of a phone's keyboard.
+      if (!aboutIntroWide.matches) card.scrollIntoView({ block: "center", behavior: aboutIntroStill.matches ? "auto" : "smooth" });
     }, { signal: abort.signal });
 
     window.addEventListener("resize", () => {

@@ -2,12 +2,14 @@
 // "What I shape": a short statement beside one long list of what I make, set
 // large and grey. The item nearest the middle of the screen turns ink as the
 // page scrolls, pointing at one takes over, and its frame shows at the foot
-// of the left column.
+// of the left column. On a phone the frame is pinned above the list instead
+// (screens.css), and the item in focus is the one just beneath it.
 const shapeList = document.querySelector(".shape-list");
 const mountShapeList = (list) => {
     const items = [...list.querySelectorAll(".shape-list__items li")];
     const images = [...list.querySelectorAll(".shape-list__window img")];
     const caption = list.querySelector(".shape-list__caption");
+    const figure = list.querySelector(".shape-list__figure");
     let active = 0;
     let pointing = false;
     const focus = (n) => {
@@ -41,11 +43,12 @@ const mountShapeList = (list) => {
         pointing = false;
     });
     // Otherwise the focus walks down the list with the page: whichever item is
-    // nearest the middle of the screen.
+    // nearest the middle of the screen, or of what the pinned frame leaves of it.
     const follow = () => {
         if (pointing)
             return;
-        const middle = window.innerHeight * 0.5;
+        const covered = figure && getComputedStyle(figure).position === "sticky" ? Math.max(figure.getBoundingClientRect().bottom, 0) : 0;
+        const middle = covered ? covered + (window.innerHeight - covered) * 0.3 : window.innerHeight * 0.5;
         let nearest = 0;
         let distance = Infinity;
         items.forEach((item, n) => {

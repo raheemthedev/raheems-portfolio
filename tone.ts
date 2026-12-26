@@ -3,6 +3,8 @@
 // A corner letter steps aside while a line of text passes under it, and so does
 // a menu link when neither colour could be read over that text.
 // Anything else that floats over the page can join in with class="toned".
+// On tablets and phones, where text runs the full width, the menu's strip takes
+// the page's own colour instead, and text slips away under it (screens.css).
 
 // How light the page is at a point, from 0 to 1.
 const toneCanvas = document.createElement("canvas");
@@ -60,6 +62,17 @@ const toneFloating = ".corner-mark, .site-header, .site-header *, .toned, .toned
 const toneStack = (x: number, y: number) =>
   document.elementsFromPoint(x, y).filter((element) => !element.matches(toneFloating));
 
+// Only as far down as the first thing that hides what's behind it.
+const toneInSight = (x: number, y: number) => {
+  const stack = toneStack(x, y);
+  const cover = stack.findIndex((element) => {
+    if (element instanceof HTMLImageElement) return Number(getComputedStyle(element).opacity) > 0.95;
+    const channels = getComputedStyle(element).backgroundColor.match(/[\d.]+/g)?.map(Number) ?? [];
+    return channels.length >= 3 && (channels[3] ?? 1) > 0.95;
+  });
+  return cover < 0 ? stack : stack.slice(0, cover + 1);
+};
+
 const toneAt = (x: number, y: number) => {
   for (const element of toneStack(x, y)) {
     // Something drawn on a canvas can say where it is: "x y radius light".
@@ -85,6 +98,19 @@ const toneAt = (x: number, y: number) => {
   return 1;
 };
 
+// The page's colour at a point and what it belongs to, or nothing if there's a
+// picture there.
+const toneGround = (x: number, y: number) => {
+  for (const element of toneStack(x, y)) {
+    if (element.matches("img, video, canvas") || element.querySelector(":scope > :is(img, video, canvas)")) return null;
+    const styles = getComputedStyle(element);
+    if (styles.backgroundImage !== "none") return null;
+    const channels = styles.backgroundColor.match(/[\d.]+/g)?.map(Number) ?? [];
+    if (channels.length >= 3 && (channels[3] ?? 1) > 0.95) return { colour: styles.backgroundColor, element };
+  }
+  return null;
+};
+
 // How far apart two lights are, as WCAG counts it (1 is the same, 21 the most).
 const toneApart = (one: number, two: number) => {
   // Close enough to linear light for choosing between two inks.
@@ -104,7 +130,7 @@ const toneApart = (one: number, two: number) => {
     const steps = Math.ceil((bottom - top) / 8);
     const rows = Array.from({ length: steps + 1 }, (_, step) => top + ((bottom - top) * step) / steps);
     const stack = new Set(rows.flatMap((y) =>
-      [box.left, box.left + box.width / 2, box.right].flatMap((x) => toneStack(x, y))));
+      [box.left, box.left + box.width / 2, box.right].flatMap((x) => toneInSight(x, y))));
     return [...stack].flatMap((element) => {
       const crosses = [...element.childNodes].some((node) => {
         if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) return false;
@@ -130,25 +156,70 @@ const toneApart = (one: number, two: number) => {
   const ink = 8 / 255;
   const paper = 244 / 255;
 
+  const header = document.querySelector<HTMLElement>(".site-header");
+  const compact = window.matchMedia("(max-width: 1000px)");
+
+  // The strip behind the menu is on while everything beneath it is one flat
+  // colour, where it can't be seen itself: only text going under it is. It's
+  // also on while text passes, and while the links lie across two things at
+  // once. On one picture, they need no help.
+  const groundHeader = (links: HTMLElement[]) => {
+    if (!header || !compact.matches) {
+      header?.classList.remove("is-grounded");
+      return false;
+    }
+    const grounds = [2, 28, 50].flatMap((y) => [0.04, 0.28, 0.5, 0.72, 0.96].map((share) => toneGround(window.innerWidth * share, y)));
+    const isFlat = grounds.every((here) => here !== null && here.colour === grounds[0]?.colour);
+    const room = header.classList.contains("is-grounded") ? 20 : 4;
+    const boxes = links.map((link) => link.getBoundingClientRect());
+    const under = new Set(boxes.flatMap((box) => [box.left, box.left + box.width / 2, box.right].map((x) => toneGround(x, box.top + box.height / 2)?.colour ?? "picture")));
+    const isOn = isFlat ||
+      under.size > 1 ||
+      boxes.some((box) => textUnder(box, room).length > 0);
+    // The page itself rather than a card lying on it: the widest of them.
+    const widest = grounds
+      .flatMap((here) => (here ? [{ colour: here.colour, box: here.element.getBoundingClientRect() }] : []))
+      .sort((one, two) => two.box.width - one.box.width)[0];
+    if (!isOn || !widest) {
+      header.classList.remove("is-grounded");
+      return false;
+    }
+    // No wider than the panel it matches.
+    header.style.setProperty("--ground", widest.colour);
+    header.style.setProperty("--ground-left", `${Math.max(widest.box.left, 0)}px`);
+    header.style.setProperty("--ground-right", `${Math.max(document.documentElement.clientWidth - widest.box.right, 0)}px`);
+    header.classList.add("is-grounded");
+    return true;
+  };
+
   const read = () => {
+    const links = [...document.querySelectorAll<HTMLElement>(".site-nav a")];
+    const isGrounded = groundHeader(links);
+    const strip = isGrounded ? header?.style.getPropertyValue("--ground").match(/[\d.]+/g)?.map(Number) : undefined;
     toned().forEach((item) => {
       const box = item.getBoundingClientRect();
       if (!box.width || box.right < 0 || box.left > window.innerWidth || box.bottom < 0 || box.top > window.innerHeight) return;
       const middle = box.top + box.height / 2;
       const points = [0.12, 0.5, 0.88].map((share) => box.left + box.width * share);
-      const ground = points.reduce((sum, x) => sum + toneAt(x, middle), 0) / points.length;
+      const ground = strip && box.bottom < 64
+        ? toneLight(strip[0], strip[1], strip[2])
+        : points.reduce((sum, x) => sum + toneAt(x, middle), 0) / points.length;
       // Once aside, it waits for the whole paragraph, not the next gap between
       // two lines.
-      const text = textUnder(box, item.classList.contains("is-aside") ? 26 : 2);
+      const text = isGrounded && box.bottom < 64 ? [] : textUnder(box, item.classList.contains("is-aside") ? 26 : 2);
       const reads = (light: number) => Math.min(...[ground, ...text].map((under) => toneApart(light, under)));
       const best = Math.max(reads(ink), reads(paper));
       item.dataset.over = (best > 2 ? reads(ink) >= reads(paper) : ground > 0.56) ? "light" : "dark";
       // The menu holds on while it can still be read; the letters are only
       // there for the look of it, so they make way for anything.
       item.classList.toggle("is-aside", letters.includes(item)
-        ? !isRolling(item) && (text.length > 0 || toneStack(box.left + box.width / 2, middle).some((under) => under.closest(".kayak-btn")))
+        ? !isRolling(item) && (text.length > 0 || toneStack(box.left + box.width / 2, middle).some((under) => under.closest(".kayak-btn, .intro-desk__add")))
         : text.length > 0 && best <= 2);
     });
+    // On a small screen the menu keeps together: all of it, or none of it.
+    if (compact.matches && links.some((link) => link.classList.contains("is-aside"))) {
+      links.forEach((link) => link.classList.add("is-aside"));
+    }
   };
 
   // While the page moves, and a few times a second in case the page changes

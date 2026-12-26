@@ -202,7 +202,8 @@
 /* The same width at which the coin changes places (case-flip.ts). */
 @container (max-width: 759.9px) {
   .flip-open h1 {
-    font-size: 52cqw;
+    margin-bottom: calc(0.12em + 14px);
+    font-size: min(52cqw, 32svh);
   }
 
   /* One word above the coin and one below. */
