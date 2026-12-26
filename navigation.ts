@@ -75,7 +75,7 @@ const scrollWordTargets = [
 scrollWordTargets.forEach((target) => {
   const originalText = (target.textContent ?? "").replace(/\s+/g, " ").trim();
   const scrollContainer = target.closest<HTMLElement>(
-    ".home-about-reveal__scroll, .about-story-hero__scroll, .about-manifesto__scroll, .about-practice__scroll",
+    ".home-about-reveal__scroll, .about-manifesto__scroll, .about-practice__scroll",
   );
 
   if (!scrollContainer || originalText.length === 0) return;

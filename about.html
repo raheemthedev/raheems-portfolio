@@ -24,13 +24,23 @@
       type="font/ttf"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=20261222-c4" />
-    <link rel="stylesheet" href="controls.css?v=20261222-c4" />
-    <link rel="stylesheet" href="about-reveal.css?v=20261222-c4" />
+    <link rel="stylesheet" href="styles.css?v=20261226-arrive" />
+    <link rel="stylesheet" href="controls.css?v=20261226-arrive" />
+    <link rel="stylesheet" href="motion.css?v=20261226-arrive" />
+    <link rel="stylesheet" href="about-reveal.css?v=20261226-arrive" />
     <link rel="stylesheet" href="index-list.css?v=20261024-3" />
-    <link rel="stylesheet" href="about-intro.css?v=20261222-c4" />
-    <link rel="stylesheet" href="site-details.css?v=20261222-states" />
-    <link rel="stylesheet" href="states.css?v=20261222-c4" />
+    <link rel="stylesheet" href="about-intro.css?v=20261226-arrive" />
+    <link rel="stylesheet" href="site-details.css?v=20261226-arrive" />
+    <link rel="stylesheet" href="states.css?v=20261226-arrive" />
+    <script>
+      // Headlines wait to come up (motion.ts). If that never runs, they simply
+      // show.
+      (function (root) {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        root.classList.add("has-motion");
+        window.setTimeout(function () { if (!root.dataset.motion) root.classList.remove("has-motion"); }, 4000);
+      })(document.documentElement);
+    </script>
   </head>
   <body class="about-page">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -51,27 +61,9 @@
     </header>
 
     <main id="main">
-      <section class="about-story-hero" aria-labelledby="about-title">
-        <div class="about-story-hero__scroll">
-          <div class="about-story-hero__sticky">
-            <p class="about-story-hero__label">/ ABOUT RAHEEM</p>
-            <h1 id="about-title" class="about-story-hero__text" data-about-scroll-words>
-              I’m Raheem Animashaun, an independent <span class="img-anchor" data-img-anchor>designer<span class="img-card" aria-hidden="true"><img src="assets/projects/flip/L1.webp" alt="" draggable="false" loading="lazy" decoding="async" /></span></span> and creative developer. I make brand <span class="img-anchor" data-img-anchor>identities,<span class="img-card" aria-hidden="true"><img src="assets/projects/flip/LCover.webp" alt="" draggable="false" loading="lazy" decoding="async" /></span></span>
-              digital <span class="img-anchor" data-img-anchor>experiences,<span class="img-card" aria-hidden="true"><img src="assets/projects/electronic-botanica/l4-cover.webp" alt="" draggable="false" loading="lazy" decoding="async" /></span></span> and <span class="img-anchor" data-img-anchor>motion<span class="img-card" aria-hidden="true"><img src="assets/projects/flip/L4.webp" alt="" draggable="false" loading="lazy" decoding="async" /></span></span> with a curiosity for how things look, move, and feel.
-              I collect visual <span class="img-anchor" data-img-anchor>references,<span class="img-card" aria-hidden="true"><img src="assets/projects/electronic-botanica/l6.webp" alt="" draggable="false" loading="lazy" decoding="async" /></span></span> question the obvious answer, and keep shaping each idea until it feels
-              <span class="img-anchor" data-img-anchor>distinct,<span class="img-card" aria-hidden="true"><img src="assets/projects/electronic-botanica/l5.webp" alt="" draggable="false" loading="lazy" decoding="async" /></span></span> <span class="img-anchor" data-img-anchor>useful,<span class="img-card" aria-hidden="true"><img src="assets/projects/electronic-botanica/p9-1.webp" alt="" draggable="false" loading="lazy" decoding="async" /></span></span> and human.
-            </h1>
-            <div class="about-story-hero__base">
-              <a class="text-link" href="mailto:animashaunraheem05@gmail.com?subject=Resume%20request">Request résumé <span class="arrow" aria-hidden="true"></span></a>
-              <span>Independent designer / Working worldwide</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section class="about-personal" aria-labelledby="about-personal-title">
-        <p class="about-personal__eyebrow">/ A LITTLE MORE ABOUT ME</p>
-        <h2 id="about-personal-title" data-about-reveal>I’m interested in what makes something feel human.</h2>
+        <p class="about-personal__eyebrow">/ ABOUT RAHEEM</p>
+        <h1 id="about-personal-title">I’m interested in what makes something feel human.</h1>
         <div class="about-personal__notes">
           <p data-about-reveal>
             I tend to look twice. At the rhythm of a street sign, the pacing of a film,
@@ -87,6 +79,10 @@
             revisit, and carry into whatever comes next.
           </p>
         </div>
+        <p class="about-personal__base">
+          <a class="text-link" href="mailto:animashaunraheem05@gmail.com?subject=Resume%20request">Request résumé <span class="arrow" aria-hidden="true"></span></a>
+          <span>Independent designer / Working worldwide</span>
+        </p>
       </section>
 
       <section class="about-world" aria-labelledby="about-world-title" data-world-section>
@@ -171,9 +167,9 @@
       </section>
 
       <section class="about-record" aria-labelledby="about-record-title">
-        <div class="about-record__intro" data-about-reveal>
+        <div class="about-record__intro">
           <p>/ EXPERIENCE + EDUCATION</p>
-          <h2 id="about-record-title">The path so far.</h2>
+          <h2 id="about-record-title" data-rise>The path so far.</h2>
         </div>
 
         <div class="about-record__group" data-about-reveal>
@@ -204,7 +200,7 @@
     <footer class="portfolio-footer" id="contact" aria-labelledby="about-footer-title">
       <h2 id="about-footer-title" class="visually-hidden">Contact Raheem</h2>
       <div class="portfolio-footer__lead">
-        <h3>Let’s make<br />something clear.</h3>
+        <h3 data-rise>Let’s make<br />something clear.</h3>
         <div class="portfolio-footer__actions"><a class="kayak-btn kayak-btn--paper" href="mailto:animashaunraheem05@gmail.com"><span class="kayak-btn__text">Drop me an email <span class="arrow" aria-hidden="true"></span></span><span class="kayak-btn__bg" aria-hidden="true"></span></a><a class="kayak-btn kayak-btn--paper" href="work.html"><span class="kayak-btn__text">See all work <span class="arrow" aria-hidden="true"></span></span><span class="kayak-btn__bg" aria-hidden="true"></span></a></div>
       </div>
       <nav class="portfolio-footer__socials" aria-label="Social links"><a class="line-link" href="https://x.com/const_neo">X</a><a class="line-link" href="mailto:animashaunraheem05@gmail.com">Email</a><a class="line-link" href="https://be.net/animashraheem">Behance</a></nav>
@@ -212,12 +208,14 @@
       <div class="portfolio-footer__base"><span>© 2026 — Raheem Animashaun</span><span>Independent designer / Working worldwide</span><a class="text-link" href="#main">Back to top <span class="arrow arrow--up" aria-hidden="true"></span></a></div>
     </footer>
     <script src="index-list.js?v=20261024-3"></script>
-    <script src="about.js?v=20261025-1"></script>
-    <script src="about-intro.js?v=20261222-c4"></script>
-    <script src="navigation.js?v=20261222-states"></script>
+    <script src="about.js?v=20261226-arrive"></script>
+    <script src="about-intro.js?v=20261226-arrive"></script>
+    <script src="navigation.js?v=20261226-arrive"></script>
     <script src="footer-wordmark.js?v=20261222-states"></script>
     <script src="projects-data.js?v=20261025-perf"></script>
     <script src="corner-marks.js?v=20261025-perf"></script>
-    <script src="states.js?v=20261222-c4"></script>
+    <script src="tone.js?v=20261226-arrive"></script>
+    <script src="motion.js?v=20261226-arrive"></script>
+    <script src="states.js?v=20261226-arrive"></script>
   </body>
 </html>

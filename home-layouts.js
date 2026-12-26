@@ -90,8 +90,28 @@ if (homeLanding && homeLayout && homeLayout !== "hero") {
     ${homeBuilders[homeLayout]()}
     <a class="text-link home-work__all" href="work.html">See all work <span class="arrow" aria-hidden="true"></span></a>`;
     homeLanding.after(section);
-    if (homeLayout === "row")
-        mountRow(section);
+    // The RAHEEM window opens on blank paper (home-layouts.css keeps this hidden
+    // behind it). Then, as the statement comes in, the work comes up after it.
+    const arriveRow = homeLayout === "row" ? mountRow(section) : undefined;
+    let arrived = false;
+    document.addEventListener("hero:reveal", () => {
+        if (arrived)
+            return;
+        arrived = true;
+        section.classList.add("is-in");
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+            return;
+        homeRise(section.querySelector(".home-work__header"), 200, 18);
+        if (arriveRow)
+            arriveRow(320);
+        else
+            section.querySelectorAll(".home-card, .home-spread").forEach((card, index) => homeRise(card, 320 + index * 80));
+        homeRise(section.querySelector(".home-work__all"), 700, 18);
+    });
+}
+// How everything behind the window arrives: up a little, and in.
+function homeRise(element, delay, distance = 56) {
+    element?.animate([{ opacity: 0, translate: `0 ${distance}px` }, { opacity: 1, translate: "0 0" }], { duration: 900, delay, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" });
 }
 // Row: every frame sits in one looping row that glides left a frame at a time,
 // each one coming to rest centred in a lens. Every move eases in and out, and
@@ -105,12 +125,15 @@ if (homeLanding && homeLayout && homeLayout !== "hero") {
 // with the arrow keys, and is nudged along by page scroll.
 // Clicking a side frame glides it into the lens; clicking the open one opens
 // its case study with the site's page transition.
+//
+// It returns how the row arrives: the frames come up one after another from the
+// middle outwards, all closed, and the lens opens the first as they land.
 function mountRow(section) {
     const root = section.querySelector("[data-row]");
     const strip = root?.querySelector(".home-row__strip");
     const cursor = root?.querySelector(".home-row__cursor");
     if (!root || !strip || !cursor)
-        return;
+        return undefined;
     // Three copies, so the loop never shows a gap.
     const originals = [...strip.querySelectorAll(".home-row__item")];
     const count = originals.length;
@@ -166,6 +189,9 @@ function mountRow(section) {
     let frame = 0;
     let previous = 0;
     let open = -1;
+    // How far the lens has opened, and since when it has been opening.
+    let opened = 1;
+    let openingFrom = 0;
     let pointer = { x: 0, y: 0 };
     let cursorAt = { x: 0, y: 0 };
     const pause = 2800;
@@ -186,7 +212,7 @@ function mountRow(section) {
         const starts = items.map((_, index) => index * step - wrapped - loop + size.gap);
         const grow = starts.map((start) => {
             const distance = (start + size.base / 2 - lensX) / size.spread;
-            return Math.exp(-distance * distance);
+            return Math.exp(-distance * distance) * opened;
         });
         const widths = grow.map((amount) => size.base * (1 + (size.open - 1) * amount));
         // Lay the opened frames out in turn, then shift the row so the frames
@@ -244,6 +270,12 @@ function mountRow(section) {
     const tick = (now) => {
         const delta = previous ? Math.min(48, now - previous) / 16.67 : 1;
         previous = now;
+        if (opened < 1) {
+            const passed = Math.max(0, Math.min(1, (now - openingFrom) / 1300));
+            const eased = passed < 0.5 ? 4 * passed ** 3 : 1 - (2 - 2 * passed) ** 3 / 2;
+            // Never quite shut, so the row always knows which frame it's centred on.
+            opened = 0.05 + 0.95 * eased;
+        }
         if (glide !== null && !held) {
             const amount = Math.min(1, 0.075 * delta);
             chase += (glide - chase) * amount;
@@ -412,4 +444,20 @@ function mountRow(section) {
     offset = offsetFor(count);
     restUntil = performance.now() + pause;
     start();
+    return (delay) => {
+        // It may have moved on behind the loader: back to the first frame.
+        offset = offsetFor(count);
+        glide = null;
+        velocity = 0;
+        openingFrom = performance.now() + delay + 160;
+        restUntil = openingFrom + 1300 + pause;
+        opened = 0.05;
+        layout();
+        items
+            .map((item) => ({ item, box: item.getBoundingClientRect() }))
+            .filter(({ box }) => box.right > 0 && box.left < window.innerWidth)
+            .sort((one, two) => Math.abs(one.box.left + one.box.width / 2 - lensX) - Math.abs(two.box.left + two.box.width / 2 - lensX))
+            .forEach(({ item }, order) => homeRise(item, delay + order * 45));
+        start();
+    };
 }

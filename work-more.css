@@ -36,16 +36,12 @@
 
 /* A quiet pointer to the tools on the homepage. */
 .work-tools-link {
-  margin-left: 1.4em;
   color: var(--ink);
+  font-size: clamp(13px, 0.95vw, 18px);
 }
 
 @media (max-width: 800px) {
   .work-more {
     grid-template-columns: 1fr;
-  }
-
-  .work-tools-link {
-    margin-left: 0.8em;
   }
 }

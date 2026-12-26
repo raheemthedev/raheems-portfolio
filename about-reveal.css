@@ -6,16 +6,6 @@
 
 /* September refinement: quieter type, a vertical archive sequence, and a
    progressive rule that emerges with the images instead of preceding them. */
-.about-story-hero__scroll {
-  min-height: 270svh;
-}
-
-.about-story-hero__text {
-  width: min(76%, 1240px);
-  font-size: clamp(34px, 3.2vw, 64px);
-  line-height: 1.1;
-  letter-spacing: -.042em;
-}
 
 .about-personal {
   min-height: 96svh;
@@ -29,7 +19,7 @@
   margin-bottom: clamp(44px, 5vw, 90px);
 }
 
-.about-personal h2 {
+.about-personal h1 {
   max-width: 11ch;
   font-size: clamp(48px, 5.35vw, 106px);
   line-height: .94;
@@ -147,21 +137,12 @@
 }
 
 @media (max-width: 800px) {
-  .about-story-hero__scroll {
-    min-height: 235svh;
-  }
-
-  .about-story-hero__text {
-    width: 100%;
-    font-size: clamp(25px, 6.6vw, 36px);
-    line-height: 1.08;
-  }
 
   .about-personal {
     padding: 104px 20px 118px;
   }
 
-  .about-personal h2 {
+  .about-personal h1 {
     max-width: 10ch;
     font-size: clamp(48px, 13vw, 70px);
   }
@@ -593,67 +574,6 @@
   height: 100%;
 }
 
-/* Reworked About: a single statement-led opening followed by an editorial
-   practice story. The rhythm borrows from long-form studio profiles while
-   keeping Raheem's monochrome system and existing image-reveal language. */
-.about-story-hero {
-  position: relative;
-  width: 100%;
-  background: #0b0b0b;
-  color: #f4f4f1;
-}
-
-.about-story-hero__scroll {
-  min-height: 340svh;
-}
-
-.about-story-hero__sticky {
-  position: sticky;
-  top: 0;
-  display: flex;
-  height: 100svh;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  padding: clamp(92px, 8vw, 150px) clamp(24px, 3.4vw, 64px) clamp(84px, 7vw, 130px);
-}
-
-.about-story-hero__label {
-  position: absolute;
-  top: clamp(92px, 8vw, 150px);
-  left: clamp(24px, 3.4vw, 64px);
-  margin: 0;
-  color: rgba(244, 244, 241, .48);
-  font-size: clamp(10px, .72vw, 15px);
-  text-transform: uppercase;
-}
-
-.about-story-hero__text {
-  width: min(88%, 1560px);
-  margin: 0 auto;
-  color: #f4f4f1;
-  font-size: clamp(42px, 4.35vw, 88px);
-  font-weight: 430;
-  line-height: 1.06;
-  letter-spacing: -.05em;
-}
-
-.about-story-hero__base {
-  position: absolute;
-  right: clamp(24px, 3.4vw, 64px);
-  bottom: clamp(28px, 3vw, 58px);
-  left: clamp(24px, 3.4vw, 64px);
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  color: rgba(244, 244, 241, .58);
-  font-size: clamp(11px, .8vw, 16px);
-}
-
-.about-story-hero__base a {
-  color: #f4f4f1;
-}
 
 .about-journey {
   position: relative;
@@ -812,7 +732,7 @@
   text-transform: uppercase;
 }
 
-.about-personal h2 {
+.about-personal h1 {
   max-width: 9ch;
   margin: 0;
   font-size: clamp(68px, 8.4vw, 168px);
@@ -1716,39 +1636,6 @@
     gap: 18px;
   }
 
-  .about-story-hero__scroll {
-    min-height: 290svh;
-  }
-
-  .about-story-hero__sticky {
-    align-items: center;
-    padding: 100px 20px 88px;
-  }
-
-  .about-story-hero__label {
-    top: 94px;
-    left: 20px;
-  }
-
-  .about-story-hero__text {
-    width: 100%;
-    font-size: clamp(27px, 7.2vw, 40px);
-    line-height: 1.04;
-  }
-
-  .about-story-hero__base {
-    right: 20px;
-    bottom: 26px;
-    left: 20px;
-    align-items: flex-start;
-    font-size: 11px;
-  }
-
-  .about-story-hero__base span {
-    max-width: 130px;
-    text-align: right;
-  }
-
   .about-personal {
     display: block;
     min-height: 0;
@@ -1759,7 +1646,7 @@
     margin-bottom: 80px;
   }
 
-  .about-personal h2 {
+  .about-personal h1 {
     max-width: 8ch;
     font-size: clamp(64px, 18vw, 98px);
   }
@@ -1895,13 +1782,6 @@
 }
 
 /* Final cascade for the revised About composition. */
-.about-story-hero__scroll { min-height: 270svh; }
-.about-story-hero__text {
-  width: min(76%, 1240px);
-  font-size: clamp(34px, 3.2vw, 64px);
-  line-height: 1.1;
-  letter-spacing: -.042em;
-}
 .about-personal {
   min-height: 96svh;
   grid-template-columns: minmax(0, .82fr) minmax(360px, 1.18fr);
@@ -1910,7 +1790,7 @@
   padding-bottom: clamp(110px, 11vw, 200px);
 }
 .about-personal__eyebrow { margin-bottom: clamp(44px, 5vw, 90px); }
-.about-personal h2 {
+.about-personal h1 {
   max-width: 11ch;
   font-size: clamp(48px, 5.35vw, 106px);
   line-height: .94;
@@ -2000,18 +1880,12 @@
 }
 
 @media (max-width: 800px) {
-  .about-story-hero__scroll { min-height: 235svh; }
-  .about-story-hero__text {
-    width: 100%;
-    font-size: clamp(25px, 6.6vw, 36px);
-    line-height: 1.08;
-  }
-  .about-personal {
+    .about-personal {
     display: block;
     min-height: 0;
     padding: 104px 20px 118px;
   }
-  .about-personal h2 {
+  .about-personal h1 {
     max-width: 10ch;
     font-size: clamp(48px, 13vw, 70px);
   }
@@ -2052,9 +1926,6 @@
 }
 
 /* Vertical-axis version of the original horizontal archive rail. */
-.about-story-hero .img-card {
-  width: min(17rem, 48vw);
-}
 
 .about-world {
   --world-line-size: 0px;
@@ -2139,9 +2010,6 @@
 }
 
 @media (max-width: 800px) {
-  .about-story-hero .img-card {
-    width: min(14rem, 56vw);
-  }
 
   .about-world {
     min-height: 520svh;
@@ -2396,22 +2264,12 @@
     background: #0b0b0b;
   }
 
-  .about-story-hero {
-    z-index: 1;
-  }
-
   .about-personal {
     position: sticky;
     top: 0;
-    min-height: 100svh;
-    margin-top: -24px;
-    overflow: clip;
-    border-radius: 24px 24px 0 0;
-  }
-
-  .about-personal {
     z-index: 2;
-    margin-top: 0;
+    min-height: 100svh;
+    overflow: clip;
   }
 
   .about-world {

@@ -134,8 +134,8 @@ if (!playgroundGrid) {
   throw new Error("Playground markup is incomplete.");
 }
 
-const tileMarkup = (tile: PlaygroundTile, index: number) => `
-  <li class="pg-tile" style="--tile-order: ${index % 12};">
+const tileMarkup = (tile: PlaygroundTile) => `
+  <li class="pg-tile" data-arrive>
     <button class="pg-tile__trigger" type="button" aria-label="Enlarge ${tile.file}">
       <span class="pg-tile__top">
         <span class="pg-tile__dot" aria-hidden="true"></span>
@@ -152,28 +152,6 @@ if (playgroundCount) {
   playgroundCount.textContent = `(${playgroundTiles.length} works)`;
 }
 
-const revealItems = [...playgroundGrid.querySelectorAll<HTMLElement>(".pg-tile")];
-
-const revealTiles = () => {
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reducedMotion || !("IntersectionObserver" in window)) {
-    revealItems.forEach((item) => item.classList.add("is-visible"));
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      });
-    },
-    { rootMargin: "0px 0px -6%", threshold: 0.05 },
-  );
-
-  revealItems.forEach((item) => observer.observe(item));
-};
 
 const lightbox = document.createElement("div");
 lightbox.className = "pg-lightbox";
@@ -266,4 +244,3 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "ArrowRight") stepTile(1);
 });
 
-revealTiles();

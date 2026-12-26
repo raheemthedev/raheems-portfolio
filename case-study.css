@@ -6,7 +6,7 @@
 .case-dossier { position: sticky; top: 76px; align-self: start; max-height: calc(100svh - 108px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #333 transparent; z-index: 5; }
 .case-dossier__sticky { padding: 0 12px 20px; }
 .case-dossier__identity { padding-top: 0; }
-.case-dossier__identity h1 { margin: 0 0 3px; font-size: 23px; font-weight: 450; line-height: 1.15; letter-spacing: -.035em; }
+.case-dossier__identity :is(h1, h2) { margin: 0 0 3px; font-size: 23px; font-weight: 450; line-height: 1.15; letter-spacing: -.035em; }
 .case-dossier__identity > p { margin: 0; color: #8f8f89; font-size: 21px; line-height: 1.25; letter-spacing: -.025em; max-width: 24ch; }
 .case-dossier__identity > small { display: block; margin-top: 18px; color: #999992; font-size: 10px; line-height: 1.5; text-transform: uppercase; letter-spacing: .025em; }
 .case-chapters { display: grid; gap: 0; margin: 32px 0 30px; }
@@ -65,8 +65,7 @@
 .case-media__device { display: grid; place-content: center; width: 28%; aspect-ratio: .6; border: 10px solid #080808; border-radius: 30px; background: var(--tone); color: #111; text-align: center; }
 .case-media__device b { font-size: 24px; }
 .case-media__device small { margin-top: 8px; font-size: 10px; }
-[data-case-reveal] { opacity: 1; transform: none; }
-@media (min-width: 1800px) { .case-chapter h2, .case-dossier__identity h1 { font-size: 27px; } .case-chapter__body p { font-size: 19px; } }
+@media (min-width: 1800px) { .case-chapter h2, .case-dossier__identity :is(h1, h2) { font-size: 27px; } .case-chapter__body p { font-size: 19px; } }
 @media (max-width: 900px) {
   .case-showcase { padding: 8px; --case-gap: 8px; }
   .case-project { display: block; }

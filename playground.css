@@ -16,16 +16,6 @@
   .pg-hero h1 { font-size: clamp(58px, 16vw, 82px); }
 }
 
-.playground-page .site-header,
-.playground-page .corner-mark {
-  color: #fff;
-  mix-blend-mode: difference;
-}
-
-.playground-page .site-nav span {
-  color: rgba(255, 255, 255, 0.62);
-}
-
 .pg-main {
   --pg-gutter: clamp(20px, 2vw, 40px);
   width: 100%;
@@ -103,19 +93,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.pg-tile {
-  opacity: 0;
-  transform: translate3d(0, 40px, 0);
-  transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: calc(var(--tile-order, 0) * 28ms);
-}
-
-.pg-tile.is-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
 }
 
 .pg-tile__trigger {
@@ -273,12 +250,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pg-tile {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
   .pg-tile__media,
   .pg-lightbox,
   .pg-lightbox__figure {

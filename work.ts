@@ -9,7 +9,7 @@ if (!workArchive || !workGrid || !workDetailsList || filterButtons.length === 0 
   throw new Error("Work archive markup is incomplete.");
 }
 
-const projectMarkup = (project: ArchiveProject, index: number) => {
+const projectMarkup = (project: ArchiveProject) => {
   const caseStudyHref = `case-study.html?project=${encodeURIComponent(project.number)}`;
   const media = project.image
     ? `<img class="work-card__image work-card__image--still" src="${project.image}" alt="${project.imageAlt ?? project.title}" draggable="false" />${project.hoverImage ? `<img class="work-card__image work-card__image--hover" src="${project.hoverImage}" alt="" aria-hidden="true" draggable="false" />` : ""}`
@@ -27,7 +27,7 @@ const projectMarkup = (project: ArchiveProject, index: number) => {
   `;
 
   return `
-    <article class="work-card work-card--${project.style}" data-project="${project.number}" data-category="${project.category}" style="--project-order: ${index};">
+    <article class="work-card work-card--${project.style}" data-project="${project.number}" data-category="${project.category}" data-arrive>
       <a href="${caseStudyHref}" aria-label="View ${project.title} case study">${content}</a>
     </article>
   `;
@@ -68,7 +68,7 @@ const detailRowMarkup = (project: ArchiveProject) => {
 
   return `
     <article
-      class="work-detail-row"
+      class="work-detail-row" data-arrive
       data-category="${project.category}"
       role="listitem"
     >
@@ -156,45 +156,24 @@ document.querySelectorAll<HTMLElement>(".work-gallery").forEach((gallery) => {
   });
 });
 
-const revealCards = () => {
-  if (prefersReducedMotion.matches || !("IntersectionObserver" in window)) {
-    viewItems.forEach((item) => item.classList.add("is-visible"));
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      });
-    },
-    { rootMargin: "0px 0px -8%", threshold: 0.08 },
-  );
-
-  viewItems.forEach((item) => observer.observe(item));
-};
-
 const filterProjects = (filter: string) => {
   viewItems.forEach((item) => {
     const shouldShow = filter === "all" || item.dataset.category === filter;
     item.hidden = !shouldShow;
-    if (shouldShow) item.classList.add("is-visible");
   });
 
   composeGrid(workCards.filter((card) => !card.hidden));
+  document.dispatchEvent(new CustomEvent("work:changed"));
 };
 
 const setView = (view: "grid" | "details") => {
   workArchive.dataset.view = view;
-  const activeItems = view === "details" ? workDetails : workCards;
-  activeItems.forEach((item) => item.classList.add("is-visible"));
   viewButtons.forEach((button) => {
     const isActive = button.dataset.viewButton === view;
     button.classList.toggle("is-active", isActive);
     button.setAttribute("aria-pressed", String(isActive));
   });
+  document.dispatchEvent(new CustomEvent("work:changed"));
 };
 
 filterButtons.forEach((button) => {
@@ -216,5 +195,4 @@ viewButtons.forEach((button) => {
   });
 });
 
-revealCards();
 composeGrid(workCards);

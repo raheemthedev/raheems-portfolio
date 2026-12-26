@@ -278,6 +278,11 @@ html[data-home][data-home="row"] .landing {
   margin-bottom: clamp(14px, 2.4vh, 28px);
 }
 
+/* The window opens on blank paper; this comes in after it (home-layouts.ts). */
+body.is-loader-active .home-work:not(.is-in) {
+  opacity: 0;
+}
+
 .home-row {
   --row-label: 4.6em;
   position: relative;

@@ -1,5 +1,5 @@
 "use strict";
-// The About page's "A little more about me" section. The desk is the design;
+// How the About page opens. The desk is the design;
 // the other takes are parked behind ?intro=lens|transcript|margins|slot. Each
 // is built from the section's own copy
 // — its eyebrow, headline and three notes — so the HTML stays the source.
@@ -72,9 +72,11 @@ const aboutIntroLoop = (element, tick) => {
 if (aboutIntroSection) {
     const clean = (text) => (text ?? "").replace(/\s+/g, " ").trim();
     const eyebrow = clean(aboutIntroSection.querySelector(".about-personal__eyebrow")?.textContent);
-    const title = clean(aboutIntroSection.querySelector("h2")?.textContent);
+    const title = clean(aboutIntroSection.querySelector("h1")?.textContent);
     const notes = [...aboutIntroSection.querySelectorAll(".about-personal__notes p")].map((note) => clean(note.textContent));
-    const titleId = aboutIntroSection.querySelector("h2")?.id ?? "about-personal-title";
+    // The résumé link, and where he works from.
+    const base = aboutIntroSection.querySelector(".about-personal__base")?.innerHTML ?? "";
+    const titleId = aboutIntroSection.querySelector("h1")?.id ?? "about-personal-title";
     /* Lens -------------------------------------------------------------------- */
     const buildLens = (root) => {
         const notesHtml = notes
@@ -205,10 +207,10 @@ if (aboutIntroSection) {
         </figure>`),
         ].join("");
         root.innerHTML = `
-      <p class="intro-eyebrow">${aboutIntroEscape(eyebrow)}</p>
       <div class="intro-desk">
         <div class="intro-desk__centre">
-          <h2 class="intro-title intro-desk__title" id="${titleId}">${aboutIntroEscape(title)}</h2>
+          <p class="intro-eyebrow intro-desk__eyebrow">${aboutIntroEscape(eyebrow)}</p>
+          <h1 class="intro-title intro-desk__title" id="${titleId}" data-rise>${aboutIntroEscape(title)}</h1>
           <button type="button" class="intro-desk__add" aria-label="Add a note: ask Raheem something">
             <span class="intro-desk__plus" aria-hidden="true"></span>
             <span class="intro-desk__trail" aria-hidden="true"></span>
@@ -219,20 +221,24 @@ if (aboutIntroSection) {
           <p class="intro-desk__thanks" aria-live="polite"></p>
         </div>
         ${cards}
-        <p class="intro-hint intro-desk__hint">Pick them up — move things around, or leave a note</p>
+        <div class="intro-desk__base">
+          <p class="intro-hint intro-desk__hint">Pick them up — move things around, or leave a note</p>
+          ${base}
+        </div>
       </div>`;
         const desk = root.querySelector(".intro-desk");
         const add = root.querySelector(".intro-desk__add");
         if (!desk || !add)
             return () => { };
         const abort = new AbortController();
-        // Where each lands on the desk, as a share of it, and how it's turned.
+        // Where each lands on the desk, as a share of it, and how it's turned:
+        // around the headline, so it can be read before anything is moved.
         const spots = [
-            { x: 0.16, y: 0.74, turn: -5 },
-            { x: 0.7, y: 0.86, turn: 3 },
-            { x: 0.89, y: 0.58, turn: -2 },
-            { x: 0.76, y: 0.2, turn: 7 },
-            { x: 0.12, y: 0.24, turn: -9 },
+            { x: 0.16, y: 0.73, turn: -5 },
+            { x: 0.7, y: 0.79, turn: 3 },
+            { x: 0.89, y: 0.54, turn: -2 },
+            { x: 0.86, y: 0.17, turn: 7 },
+            { x: 0.1, y: 0.2, turn: -9 },
         ];
         let stack = 10;
         const bodyFor = (card, spot) => ({

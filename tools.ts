@@ -74,7 +74,7 @@ const mountTools = (root: HTMLElement) => {
       <span class="tools__mark" aria-hidden="true"></span>
     </div>
     <div class="tools-sentence">
-      <p class="tools-sentence__text">Off the clock, I build small tools for designers: ${joined}.</p>
+      <p class="tools-sentence__text" data-uncover>Off the clock, I build small tools for designers: ${joined}.</p>
       <div class="tools-sentence__details" aria-live="polite">
         ${tools.map((tool) => `
           <p class="tools-sentence__detail">

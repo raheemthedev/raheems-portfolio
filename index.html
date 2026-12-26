@@ -24,14 +24,15 @@
       type="font/ttf"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=20261222-c4" />
-    <link rel="stylesheet" href="controls.css?v=20261222-c4" />
+    <link rel="stylesheet" href="styles.css?v=20261226-arrive" />
+    <link rel="stylesheet" href="controls.css?v=20261226-arrive" />
+    <link rel="stylesheet" href="motion.css?v=20261226-arrive" />
     <link rel="stylesheet" href="shape.css?v=20261222-c4" />
     <link rel="stylesheet" href="tools.css?v=20261222-c4" />
-    <link rel="stylesheet" href="editorial-work.css?v=20261222-c4" />
-    <link rel="stylesheet" href="about-reveal.css?v=20261222-c4" />
+    <link rel="stylesheet" href="editorial-work.css?v=20261226-arrive" />
+    <link rel="stylesheet" href="about-reveal.css?v=20261226-arrive" />
     <link rel="stylesheet" href="index-list.css?v=20261024-3" />
-    <link rel="stylesheet" href="home-layouts.css?v=20261222-c4" />
+    <link rel="stylesheet" href="home-layouts.css?v=20261226-arrive" />
     <link rel="stylesheet" href="hero-modes.css?v=20261025-1" />
     <noscript>
       <style>
@@ -45,8 +46,8 @@
         body.is-loader-active .project-stage { clip-path: none; }
       </style>
     </noscript>
-    <link rel="stylesheet" href="site-details.css?v=20261222-states" />
-    <link rel="stylesheet" href="states.css?v=20261222-c4" />
+    <link rel="stylesheet" href="site-details.css?v=20261226-arrive" />
+    <link rel="stylesheet" href="states.css?v=20261226-arrive" />
     <script>
       // Which homepage layout (home-layouts.ts), settled before anything draws.
       // Row is the default; the hero switch moves between Row, Horizon and Field.
@@ -57,6 +58,15 @@
         try { stored = window.localStorage.getItem("raheem-home-layout"); } catch (error) {}
         document.documentElement.dataset.home = layouts.indexOf(requested) >= 0 ? requested : layouts.indexOf(stored) >= 0 ? stored : "row";
       })();
+    </script>
+    <script>
+      // Headlines wait to come up (motion.ts). If that never runs, they simply
+      // show.
+      (function (root) {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        root.classList.add("has-motion");
+        window.setTimeout(function () { if (!root.dataset.motion) root.classList.remove("has-motion"); }, 4000);
+      })(document.documentElement);
     </script>
   </head>
   <body class="home-page is-loader-active">
@@ -176,7 +186,7 @@
             <div class="shape-list__side">
               <p class="shape-list__label">/ What I shape</p>
               <div class="shape-list__intro">
-                <p>I design ideas into brands people remember.</p>
+                <p data-rise>I design ideas into brands people remember.</p>
                 <p>My work spans, but is never limited to, the following:</p>
                 <a class="text-link shape-list__link" href="work.html">See all work <span class="arrow" aria-hidden="true"></span></a>
               </div>
@@ -235,7 +245,7 @@
         <footer class="portfolio-footer portfolio-footer--home" id="contact">
           <h2 id="contact-title" class="visually-hidden">Contact Raheem</h2>
           <div class="portfolio-footer__lead">
-            <h3>Let’s make<br />something clear.</h3>
+            <h3 data-rise>Let’s make<br />something clear.</h3>
             <div class="portfolio-footer__actions">
               <a class="kayak-btn kayak-btn--paper" href="mailto:animashaunraheem05@gmail.com"><span class="kayak-btn__text">Drop me an email <span class="arrow" aria-hidden="true"></span></span><span class="kayak-btn__bg" aria-hidden="true"></span></a>
               <a class="kayak-btn kayak-btn--paper" href="about.html"><span class="kayak-btn__text">More about me <span class="arrow" aria-hidden="true"></span></span><span class="kayak-btn__bg" aria-hidden="true"></span></a>
@@ -256,16 +266,18 @@
       </section>
     </main>
 
-    <script src="script.js?v=20261222-tools"></script>
+    <script src="script.js?v=20261226-arrive"></script>
     <script src="index-list.js?v=20261024-3"></script>
     <script src="hero-modes.js?v=20261031-1"></script>
-    <script src="navigation.js?v=20261222-states"></script>
+    <script src="navigation.js?v=20261226-arrive"></script>
     <script src="footer-wordmark.js?v=20261222-states"></script>
     <script src="projects-data.js?v=20261025-perf"></script>
     <script src="shape.js?v=20261222-c4"></script>
-    <script src="tools.js?v=20261222-c4"></script>
-    <script src="home-layouts.js?v=20261222-c4"></script>
+    <script src="tools.js?v=20261226-arrive"></script>
+    <script src="home-layouts.js?v=20261226-arrive"></script>
     <script src="corner-marks.js?v=20261025-perf"></script>
-    <script src="states.js?v=20261222-c4"></script>
+    <script src="tone.js?v=20261226-arrive"></script>
+    <script src="motion.js?v=20261226-arrive"></script>
+    <script src="states.js?v=20261226-arrive"></script>
   </body>
 </html>

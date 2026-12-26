@@ -377,8 +377,6 @@ type AboutParallaxLayer = {
 };
 
 const aboutParallaxConfig: Array<[string, number]> = [
-  [".about-story-hero__label", -16],
-  [".about-story-hero__base", 14],
   [".about-world__label", -12],
   [".about-world__note", 12],
   [".about-world__progress", -10],
