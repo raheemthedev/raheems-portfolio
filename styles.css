@@ -596,6 +596,17 @@ a {
   width: 50%;
 }
 
+/* The side panels carry on a little under the top and bottom ones. Only
+   touching, they left a hairline of paper between them at window heights where
+   the edge falls on part of a pixel. */
+.site-loader__panel--right::before,
+.site-loader__panel--left::before {
+  position: absolute;
+  inset: -2px 0;
+  background: inherit;
+  content: "";
+}
+
 .site-loader__word {
   position: absolute;
   top: 48%;
