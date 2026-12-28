@@ -122,7 +122,7 @@ const toneApart = (one: number, two: number) => {
   const letters = [...document.querySelectorAll<HTMLElement>(".corner-mark")];
   const toned = () => [...letters, ...document.querySelectorAll<HTMLElement>(".site-nav a, .toned")];
 
-  // The lights of any lines of text running under this box.
+  // The lines of text running under this box, and how light each text is.
   const textUnder = (box: DOMRect, room: number) => {
     const top = box.top - room;
     const bottom = box.bottom + room;
@@ -132,17 +132,28 @@ const toneApart = (one: number, two: number) => {
     const stack = new Set(rows.flatMap((y) =>
       [box.left, box.left + box.width / 2, box.right].flatMap((x) => toneInSight(x, y))));
     return [...stack].flatMap((element) => {
-      const crosses = [...element.childNodes].some((node) => {
-        if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) return false;
+      const lines = [...element.childNodes].flatMap((node) => {
+        if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) return [];
         const range = document.createRange();
         range.selectNodeContents(node);
-        return [...range.getClientRects()].some((line) =>
+        return [...range.getClientRects()].filter((line) =>
           line.left < box.right + 4 && line.right > box.left - 4 && line.top < bottom && line.bottom > top);
       });
-      if (!crosses) return [];
+      if (!lines.length) return [];
       const channels = getComputedStyle(element).color.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0];
-      return [toneLight(channels[0], channels[1], channels[2])];
+      return [{ light: toneLight(channels[0], channels[1], channels[2]), lines }];
     });
+  };
+
+  // What a letter or link has to make way for. Once aside, it stays there in the
+  // gap between two lines, but not for text that only sits nearby, like the
+  // title that rests just under "Ra" in a case study.
+  const textInTheWay = (box: DOMRect, isAside: boolean) => {
+    const near = textUnder(box, isAside ? 26 : 2);
+    const lines = near.flatMap((text) => text.lines);
+    const isTouched = lines.some((line) => line.top < box.bottom + 2 && line.bottom > box.top - 2);
+    const isBetween = lines.some((line) => line.bottom <= box.top) && lines.some((line) => line.top >= box.bottom);
+    return isTouched || isBetween ? near.map((text) => text.light) : [];
   };
 
   // Out of its corner, a letter is in play (corner-marks.ts) and stays in sight.
@@ -204,9 +215,7 @@ const toneApart = (one: number, two: number) => {
       const ground = strip && box.bottom < 64
         ? toneLight(strip[0], strip[1], strip[2])
         : points.reduce((sum, x) => sum + toneAt(x, middle), 0) / points.length;
-      // Once aside, it waits for the whole paragraph, not the next gap between
-      // two lines.
-      const text = isGrounded && box.bottom < 64 ? [] : textUnder(box, item.classList.contains("is-aside") ? 26 : 2);
+      const text = isGrounded && box.bottom < 64 ? [] : textInTheWay(box, item.classList.contains("is-aside"));
       const reads = (light: number) => Math.min(...[ground, ...text].map((under) => toneApart(light, under)));
       const best = Math.max(reads(ink), reads(paper));
       item.dataset.over = (best > 2 ? reads(ink) >= reads(paper) : ground > 0.56) ? "light" : "dark";

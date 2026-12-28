@@ -57,7 +57,7 @@ This file is a handoff for another model or developer continuing the portfolio. 
 - Primary UI font: Overused Grotesk. Footer wordmark and fixed corner text: Marcellus Regular.
 - Landing background: `#f4f4f1`.
 - Work page background: `#f4f4f1`, matching the homepage paper background. Its footer remains `#101010`.
-- Preserve the fixed corner text: `Ra`, `he`, `e`, `m`. Like the menu it is ink or paper, whichever reads better on what's beneath (`tone.ts` sets `data-over`, `states.css` colours it), and a letter steps aside (`.is-aside`) while text runs under it. This replaced `mix-blend-mode: difference`, which went muddy over colourful work; don't bring that back.
+- Preserve the fixed corner text: `Ra`, `he`, `e`, `m`. Like the menu it is ink or paper, whichever reads better on what's beneath (`tone.ts` sets `data-over`, `states.css` colours it), and a letter steps aside (`.is-aside`) while text runs under it. Once aside it also waits in the gap between two lines, but never for text that only rests nearby. In case studies `Ra` stays put: the sidebar slips away under `.case-dossier__edge`. This replaced `mix-blend-mode: difference`, which went muddy over colourful work; don't bring that back.
 - Preserve the centered navigation and its current context on every page. It is fixed, coloured by `tone.ts`, and must remain stationary while the page scrolls.
 - The navigation and all four permanent corner marks use the maximum interface z-index so they remain above page content and media.
 - Keyboard shortcuts mirror the visible menu: `W` opens Work, `A` opens About, and `C` follows the current page's Contact link. Shortcuts must not fire while typing or using modifier keys.

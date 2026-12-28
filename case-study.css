@@ -4,6 +4,11 @@
 .case-showcase { --case-gutter: 16px; --case-gap: 16px; --case-aside: clamp(180px, 18vw, 260px); --tone: #b5b5b0; --tone-2: #777772; overflow: visible; min-width: 0; padding: 16px; background: #000; color: #f3f3ef; }
 .case-project { display: grid; grid-template-columns: var(--case-aside) minmax(0, 1fr); gap: var(--case-gap); align-items: start; }
 .case-dossier { position: sticky; top: 76px; align-self: start; max-height: calc(100svh - 108px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #333 transparent; z-index: 5; }
+/* Holds the corner for "Ra": as the project ends, the sidebar slips away under
+   this rather than running through the letters. */
+.case-dossier__edge { position: sticky; top: 0; z-index: 6; height: 76px; margin-top: -92px; background: #000; -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
+.case-dossier, .case-dossier__edge { grid-area: 1 / 1; }
+.case-work { grid-area: 1 / 2; }
 .case-dossier__sticky { padding: 0 12px 20px; }
 .case-dossier__identity { padding-top: 0; }
 .case-dossier__identity :is(h1, h2) { margin: 0 0 3px; font-size: 23px; font-weight: 450; line-height: 1.15; letter-spacing: -.035em; }
@@ -69,7 +74,7 @@
 @media (max-width: 900px) {
   .case-showcase { padding: 8px; --case-gap: 8px; }
   .case-project { display: block; }
-  .case-dossier { display: none; }
+  .case-dossier, .case-dossier__edge { display: none; }
   .case-work { gap: 8px; }
   .case-media { border-radius: 4px; }
   .case-media--asset-portrait { width: 100%; }

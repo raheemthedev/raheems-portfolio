@@ -168,6 +168,7 @@ const sidebarTitle = isFlipProject ? `<h2>${project.title}</h2>` : `<h1>${projec
 content.innerHTML = `
   <article class="case-showcase case-showcase--${project.number}">
     <div class="case-project">
+      <div class="case-dossier__edge" aria-hidden="true"></div>
       <aside class="case-dossier" aria-label="${project.title} project brief">
         <div class="case-dossier__sticky">
           <div class="case-dossier__identity">${sidebarTitle}<p>${projectSubtitle}</p><small>${project.discipline} · ${hasProjectAssets ? project.year : "Placeholder"}</small></div>
