@@ -134,8 +134,8 @@ if (!playgroundGrid) {
   throw new Error("Playground markup is incomplete.");
 }
 
-const tileMarkup = (tile: PlaygroundTile, index: number) => `
-  <li class="pg-tile" style="--tile-order: ${index % 12};">
+const tileMarkup = (tile: PlaygroundTile) => `
+  <li class="pg-tile" data-arrive>
     <button class="pg-tile__trigger" type="button" aria-label="Enlarge ${tile.file}">
       <span class="pg-tile__top">
         <span class="pg-tile__dot" aria-hidden="true"></span>
@@ -152,28 +152,6 @@ if (playgroundCount) {
   playgroundCount.textContent = `(${playgroundTiles.length} works)`;
 }
 
-const revealItems = [...playgroundGrid.querySelectorAll<HTMLElement>(".pg-tile")];
-
-const revealTiles = () => {
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reducedMotion || !("IntersectionObserver" in window)) {
-    revealItems.forEach((item) => item.classList.add("is-visible"));
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      });
-    },
-    { rootMargin: "0px 0px -6%", threshold: 0.05 },
-  );
-
-  revealItems.forEach((item) => observer.observe(item));
-};
 
 const lightbox = document.createElement("div");
 lightbox.className = "pg-lightbox";
@@ -181,13 +159,13 @@ lightbox.setAttribute("role", "dialog");
 lightbox.setAttribute("aria-modal", "true");
 lightbox.setAttribute("aria-label", "Enlarged work");
 lightbox.innerHTML = `
-  <button class="pg-lightbox__close" type="button" aria-label="Close">Close <span aria-hidden="true">✕</span></button>
-  <button class="pg-lightbox__nav pg-lightbox__nav--prev" type="button" aria-label="Previous work"><span aria-hidden="true">←</span></button>
+  <button class="kayak-btn kayak-btn--paper kayak-btn--small pg-lightbox__close" type="button" aria-label="Close"><span class="kayak-btn__text">Close <span class="quarter-turn" aria-hidden="true">✕</span></span><span class="kayak-btn__bg" aria-hidden="true"></span></button>
+  <button class="kayak-btn kayak-btn--paper kayak-btn--round pg-lightbox__nav pg-lightbox__nav--prev" type="button" aria-label="Previous work"><span class="kayak-btn__text"><span class="arrow arrow--left" aria-hidden="true"></span></span><span class="kayak-btn__bg" aria-hidden="true"></span></button>
   <figure class="pg-lightbox__figure">
     <div class="pg-lightbox__media"></div>
     <figcaption class="pg-lightbox__caption"></figcaption>
   </figure>
-  <button class="pg-lightbox__nav pg-lightbox__nav--next" type="button" aria-label="Next work"><span aria-hidden="true">→</span></button>
+  <button class="kayak-btn kayak-btn--paper kayak-btn--round pg-lightbox__nav pg-lightbox__nav--next" type="button" aria-label="Next work"><span class="kayak-btn__text"><span class="arrow arrow--right" aria-hidden="true"></span></span><span class="kayak-btn__bg" aria-hidden="true"></span></button>
 `;
 document.body.append(lightbox);
 
@@ -213,16 +191,25 @@ const showTile = (index: number, direction = 0) => {
   if (direction !== 0) lightboxMedia.classList.add("is-swapping");
 };
 
+// While it's open, the page behind is out of reach of the keyboard.
+const holdPage = (held: boolean) => {
+  [...document.body.children].forEach((child) => {
+    if (child instanceof HTMLElement && child !== lightbox && !child.matches("script, .focus-frame, [role='status']")) child.inert = held;
+  });
+};
+
 const openLightbox = (index: number, trigger: HTMLElement) => {
   lastFocused = trigger;
   showTile(index);
   lightbox.classList.add("is-open");
+  holdPage(true);
   document.body.style.overflow = "hidden";
   lightboxClose?.focus();
 };
 
 const closeLightbox = () => {
   lightbox.classList.remove("is-open");
+  holdPage(false);
   document.body.style.overflow = "";
   activeTile = -1;
   lastFocused?.focus();
@@ -257,4 +244,3 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "ArrowRight") stepTile(1);
 });
 
-revealTiles();

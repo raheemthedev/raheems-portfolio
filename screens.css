@@ -1,0 +1,490 @@
+/* Every screen smaller than a laptop, on every page. Loads last, so the other
+   sheets can go on describing the site at full size.
+
+   1000px and under: tablets. The menu sits on the page's own colour.
+   800px and under: phones, and tablets held upright.
+   500px tall and under: a phone on its side. */
+
+/* Small type never drops below this, on any screen. */
+.portfolio-footer__base {
+  font-size: clamp(11px, 0.76vw, 16px);
+}
+
+.case-chapter__label,
+.case-mobile-intro small,
+.case-dossier__identity small,
+.case-dossier__credits li,
+.case-mobile-details li,
+.case-more__card-copy li {
+  font-size: 11px;
+}
+
+/* These grow with the screen, and pass 11px by themselves on a large one. */
+@media (max-width: 1500px) {
+  .home-row__strip,
+  .home-row__label,
+  .home-work__header,
+  .home-about-reveal__label,
+  .about-personal[data-intro="desk"] :is(.intro-eyebrow, .intro-hint, .intro-card figcaption),
+  .about-record__intro p,
+  .about-record__group > h3,
+  .about-world__label,
+  .about-world__note,
+  .about-world__caption small,
+  .about-world__card figcaption,
+  .pg-tile__file {
+    font-size: 11px;
+  }
+}
+
+/* A small laptop, or a tablet on its side: the desk still spreads out, with
+   smaller notes and a headline that stays clear of them. */
+@media (min-width: 1001px) and (max-width: 1240px) {
+  .about-personal[data-intro="desk"] .intro-desk__title {
+    font-size: 6vw;
+  }
+
+  .about-personal[data-intro="desk"] .intro-card:not(.intro-card--note) {
+    width: 20vw;
+    padding: 16px;
+  }
+
+  .about-personal[data-intro="desk"] .intro-card__text {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 1241px) and (max-width: 1439px) {
+  .about-personal[data-intro="desk"] .intro-desk__title {
+    font-size: 6.8vw;
+  }
+}
+
+/* Tablets and down --------------------------------------------------------- */
+
+@media (max-width: 1000px) {
+  /* The menu's strip runs the full width, under the corner letters. When the
+     page beneath is one flat colour it takes that colour, so text slips away
+     under it instead of through it (tone.ts). */
+  .site-header {
+    right: 0;
+    left: 0;
+    z-index: 2147483646;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    transform: none;
+  }
+
+  .site-nav {
+    pointer-events: auto;
+  }
+
+  /* No keyboard to press these on. */
+  .site-nav span {
+    display: none;
+  }
+
+  .site-header::before {
+    position: absolute;
+    top: -28px;
+    right: var(--ground-right, 0);
+    left: var(--ground-left, 0);
+    z-index: -1;
+    height: 62px;
+    background: linear-gradient(var(--ground, transparent) 74%, transparent);
+    content: "";
+    opacity: 0;
+    transition: opacity 260ms ease;
+  }
+
+  .site-header.is-grounded::before {
+    opacity: 1;
+  }
+
+  body.is-loader-active .site-header::before {
+    display: none;
+  }
+
+  /* The homepage switch is for a cursor and a wide screen. */
+  html[data-home][data-home] .hero-controls {
+    display: none;
+  }
+
+  /* No headline leaves one word on a line of its own. */
+  .statement,
+  .intro-title,
+  .tools-sentence,
+  .about-world__title,
+  .about-record__intro h2,
+  .work-more h2 {
+    text-wrap: balance;
+  }
+
+  /* About, on the homepage: the statement takes the width under its label, at
+     whatever size fits between that and the line at the foot (navigation.ts). */
+  .home-about-reveal__sticky {
+    padding: 94px 20px 84px;
+  }
+
+  .home-about-reveal__label {
+    top: 94px;
+    left: 20px;
+    font-size: 11px;
+  }
+
+  .home-about-reveal__text {
+    width: 100%;
+    line-height: 1.08;
+  }
+
+  .home-about-reveal__base {
+    right: 20px;
+    bottom: 56px;
+    left: 20px;
+    align-items: baseline;
+  }
+
+  .home-about-reveal .img-card {
+    display: none;
+  }
+
+  /* About's desk: with no room to spread out, the notes sit in two columns,
+     each still a little off square. */
+  .about-personal[data-intro="desk"] .intro-desk {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 36px 28px;
+  }
+
+  .about-personal[data-intro="desk"] :is(.intro-desk__centre, .intro-desk__base) {
+    grid-column: 1 / -1;
+  }
+
+  .about-personal[data-intro="desk"] .intro-desk__base {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .about-personal[data-intro="desk"] .intro-card {
+    cursor: auto;
+    rotate: -1.4deg;
+    touch-action: auto;
+  }
+
+  .about-personal[data-intro="desk"] .intro-card:nth-of-type(even) {
+    rotate: 1.2deg;
+  }
+
+  /* Stacked, the desk is taller than the screen, so it can't be held in place
+     while the archive slides over it. */
+  .about-personal {
+    position: relative;
+  }
+
+  /* The first picture hangs beside the note above it and the picture below. */
+  .about-personal[data-intro="desk"] .intro-card:not(.intro-card--print) + .intro-card--print {
+    grid-row: span 2;
+  }
+
+  /* A note of the visitor's own opens straight under the plus. */
+  .about-personal[data-intro="desk"] .intro-desk__centre {
+    order: -2;
+  }
+
+  .about-personal[data-intro="desk"] .intro-card--note {
+    order: -1;
+    grid-column: 1 / -1;
+    max-width: 420px;
+  }
+
+  .about-personal[data-intro="desk"] .intro-desk__base {
+    order: 1;
+  }
+}
+
+/* Phones, and tablets held upright ----------------------------------------- */
+
+@media (max-width: 800px) {
+  .site-nav {
+    gap: clamp(16px, 5vw, 28px);
+  }
+
+  .site-nav a {
+    font-size: 12px;
+  }
+
+  .site-nav a::before {
+    inset: -16px -8px;
+  }
+
+  /* Four lines on most phones, so the work shows on the first screen. */
+  html[data-home][data-home="row"] .landing .statement {
+    font-size: clamp(32px, 9vw, 52px);
+    line-height: 1.04;
+  }
+
+  .pg-hero h1 {
+    font-size: clamp(52px, 19vw, 72px);
+  }
+
+  /* The archive's line keeps to the edge, and only the group you're in is
+     named, running up beside it. */
+  .about-world__progress {
+    left: 20px;
+    width: 24px;
+  }
+
+  .about-world__progress div,
+  .about-world__progress div:last-child {
+    padding-left: 10px;
+  }
+
+  .about-world__progress div span {
+    width: auto;
+    font-size: 11px;
+    white-space: nowrap;
+    opacity: 0;
+    rotate: 180deg;
+    transition: opacity 320ms ease;
+    writing-mode: vertical-rl;
+  }
+
+  .about-world__progress .is-active span {
+    opacity: 1;
+  }
+
+  .about-world__connector {
+    display: none;
+  }
+
+  /* Room for a thumb. */
+  .work-view-button {
+    position: relative;
+  }
+
+  .work-view-button::before,
+  .line-link::before {
+    position: absolute;
+    inset: -8px -4px;
+    content: "";
+  }
+
+  .line-link {
+    position: relative;
+  }
+
+  /* Footer: one column from the top, the name at the foot, and the last line
+     between "e" and "m". */
+  .portfolio-footer {
+    display: flex;
+    min-height: max(620px, 100svh);
+    flex-direction: column;
+    gap: 40px;
+    padding: 92px 16px 0;
+  }
+
+  .portfolio-footer__lead,
+  .portfolio-footer__socials {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+  }
+
+  .portfolio-footer__actions {
+    width: min(360px, 100%);
+    margin-top: 28px;
+  }
+
+  .portfolio-footer__socials {
+    flex-direction: row;
+    gap: 24px;
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  .portfolio-footer__wordmark {
+    bottom: 104px;
+  }
+
+  .portfolio-footer__base {
+    right: 16px;
+    bottom: 18px;
+    left: 16px;
+    grid-template-columns: 1fr auto;
+    gap: 26px 20px;
+    align-items: baseline;
+    font-size: 11px;
+  }
+
+  .portfolio-footer__base > :nth-child(2) {
+    display: none;
+  }
+
+  .portfolio-footer__base .text-link {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: baseline;
+  }
+
+  .portfolio-footer__clock {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  /* A case study's chapters: one line to swipe, running off the edge. */
+  .case-mobile-chapters {
+    flex-wrap: nowrap;
+    gap: 22px;
+    margin: 0 -8px;
+    padding: 0 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+
+  .case-mobile-chapters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .case-mobile-chapters a {
+    flex: none;
+    padding: 14px 0 18px;
+    font-size: 13px;
+  }
+}
+
+/* The same width as the list's own layout (shape.css). */
+@media (max-width: 760px) {
+  /* What I shape: the picture stays pinned under the menu while the list
+     passes beneath it, so each line still brings up its frame (shape.ts). */
+  .shape-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .shape-list__side {
+    display: contents;
+  }
+
+  .shape-list__figure {
+    position: sticky;
+    top: 56px;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    padding-bottom: 14px;
+    background: var(--paper);
+  }
+
+  /* Nothing shows between the menu and the picture. */
+  .shape-list__figure::before {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 56px;
+    background: var(--paper);
+    content: "";
+  }
+
+  .shape-list__window {
+    max-height: 32svh;
+  }
+
+  /* Only the picture in view and its neighbours are fetched. */
+  .shape-list__window img:not(.is-shown):not(.is-shown + img):not(:has(+ .is-shown)) {
+    display: none;
+  }
+
+  .shape-list__items {
+    padding-bottom: 14svh;
+    font-size: clamp(30px, 8.6vw, 44px);
+  }
+
+  .shape-list__items a {
+    display: inline-block;
+    padding: 2px 0;
+  }
+}
+
+@media (max-width: 600px) {
+  /* The desk is a loose pile. */
+  .about-personal[data-intro="desk"] .intro-desk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .about-personal[data-intro="desk"] .intro-card {
+    margin-right: 9%;
+  }
+
+  .about-personal[data-intro="desk"] .intro-card:nth-of-type(even) {
+    margin-right: 0;
+    margin-left: 9%;
+  }
+
+  .about-personal[data-intro="desk"] .intro-card:not(.intro-card--print) + .intro-card--print {
+    grid-row: auto;
+  }
+
+  .about-personal[data-intro="desk"] .intro-desk__base {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Every project gets the whole width. */
+  .work-grid {
+    gap: 76px;
+  }
+
+  .work-card,
+  .work-card:nth-child(even) {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .work-card__details .work-card__summary {
+    margin-top: 18px;
+    font-size: 20px;
+  }
+}
+
+/* A phone on its side ------------------------------------------------------- */
+
+@media (max-width: 1000px) and (max-height: 500px) {
+  .home-about-reveal__label {
+    top: 64px;
+  }
+
+  .home-about-reveal__sticky {
+    padding-top: 64px;
+    padding-bottom: 56px;
+  }
+
+  .home-about-reveal__base {
+    bottom: 48px;
+  }
+
+  .shape-list__side {
+    top: 60px;
+    height: calc(100svh - 76px);
+  }
+
+  .about-world__progress {
+    min-height: 0;
+  }
+
+  .shape-list__window {
+    max-height: 40svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header::before {
+    transition: none;
+  }
+}

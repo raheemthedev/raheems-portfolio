@@ -1,0 +1,153 @@
+/* Tools & plugins on the homepage (tools.ts). On the same columns as What I
+   shape above it: label, statement, then the right half. */
+
+.tools {
+  --tools-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --tools-muted: rgba(8, 8, 8, 0.55);
+  --tools-rule: rgba(8, 8, 8, 0.16);
+  --gutter: clamp(20px, 2.25vw, 44px);
+  /* Closes the hairline seam under What I shape. */
+  position: relative;
+  margin-top: -1px;
+  padding: 0 var(--gutter) clamp(110px, 12vw, 220px);
+  background: var(--paper);
+  color: var(--ink);
+  scroll-margin-top: 12vh;
+}
+
+.tools__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 32px);
+  padding-top: clamp(16px, 2.4vh, 28px);
+  border-top: 1px solid var(--ink);
+}
+
+.tools__label {
+  margin: 0;
+  font-size: clamp(13px, 0.95vw, 16px);
+}
+
+.tools__side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+/* Takes the shape of the tool in focus. */
+.tools__mark {
+  display: block;
+  width: min(62%, 210px);
+  margin-left: -4px;
+  aspect-ratio: 1;
+  background: var(--ink);
+  transition: clip-path 900ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.tools__kind {
+  color: var(--tools-muted);
+}
+
+.tool-mark {
+  fill: currentColor;
+}
+
+.tools-open--soon {
+  color: var(--tools-muted);
+}
+
+.tools-sentence {
+  grid-column: 2 / -1;
+}
+
+.tools-sentence__text {
+  max-width: 21ch;
+  margin: 0 0 clamp(40px, 5vw, 88px);
+  font-size: clamp(32px, 4.6vw, 92px);
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+}
+
+.tools-sentence__name {
+  color: rgba(8, 8, 8, 0.3);
+  cursor: pointer;
+  transition: color 450ms ease;
+}
+
+.tools-sentence__name.is-active {
+  color: var(--ink);
+}
+
+.tools-sentence__start {
+  white-space: nowrap;
+}
+
+.tools-sentence .tool-mark {
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.16em;
+  vertical-align: 0;
+}
+
+/* The details lie on top of each other, so the line never changes height. */
+.tools-sentence__details {
+  display: grid;
+  border-top: 1px solid var(--tools-rule);
+}
+
+.tools-sentence__detail {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: clamp(16px, 2vw, 32px);
+  margin: 0;
+  padding-top: clamp(14px, 1.2vw, 20px);
+  font-size: clamp(13px, 0.95vw, 16px);
+  line-height: 1.35;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition:
+    opacity 250ms ease,
+    transform 250ms ease,
+    visibility 0s 250ms;
+}
+
+.tools-sentence__detail.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 450ms ease 120ms,
+    transform 700ms var(--tools-soft) 120ms,
+    visibility 0s 120ms;
+}
+
+@media (max-width: 760px) {
+  .tools__mark {
+    display: none;
+  }
+
+  .tools__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .tools-sentence {
+    grid-column: 1;
+  }
+
+  .tools-sentence__detail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tools__mark,
+  .tools-sentence__detail,
+  .tools-sentence__detail.is-shown {
+    transition: none;
+  }
+}

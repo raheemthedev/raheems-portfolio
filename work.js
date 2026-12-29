@@ -8,7 +8,7 @@ const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)
 if (!workArchive || !workGrid || !workDetailsList || filterButtons.length === 0 || viewButtons.length === 0) {
     throw new Error("Work archive markup is incomplete.");
 }
-const projectMarkup = (project, index) => {
+const projectMarkup = (project) => {
     const caseStudyHref = `case-study.html?project=${encodeURIComponent(project.number)}`;
     const media = project.image
         ? `<img class="work-card__image work-card__image--still" src="${project.image}" alt="${project.imageAlt ?? project.title}" draggable="false" />${project.hoverImage ? `<img class="work-card__image work-card__image--hover" src="${project.hoverImage}" alt="" aria-hidden="true" draggable="false" />` : ""}`
@@ -17,14 +17,14 @@ const projectMarkup = (project, index) => {
     <div class="work-card__media">${media}</div>
     <div class="work-card__details">
       <div class="work-card__heading">
-        <h3>${project.title}</h3>
-        <span>View case study</span>
+        <h3 class="line-link">${project.title}</h3>
+        <span>View case study <span class="arrow" aria-hidden="true"></span></span>
       </div>
       <p class="work-card__summary">${project.summary}</p>
     </div>
   `;
     return `
-    <article class="work-card work-card--${project.style}" data-project="${project.number}" data-category="${project.category}" style="--project-order: ${index};">
+    <article class="work-card work-card--${project.style}" data-project="${project.number}" data-category="${project.category}" data-arrive>
       <a href="${caseStudyHref}" aria-label="View ${project.title} case study">${content}</a>
     </article>
   `;
@@ -58,7 +58,7 @@ const detailRowMarkup = (project) => {
     const frames = Array.from({ length: frameCount }, (_, index) => galleryFrameMarkup(project, index)).join("");
     return `
     <article
-      class="work-detail-row"
+      class="work-detail-row" data-arrive
       data-category="${project.category}"
       role="listitem"
     >
@@ -66,7 +66,7 @@ const detailRowMarkup = (project) => {
         <div class="work-detail-row__tags">
           ${[project.discipline, ...project.services.slice(0, 2)].map((tag) => `<span>${tag}</span>`).join("")}
         </div>
-        <a class="work-detail-row__case" href="case-study.html?project=${encodeURIComponent(project.number)}">See Full Case <span aria-hidden="true">↗</span></a>
+        <a class="kayak-btn kayak-btn--dark kayak-btn--small" href="case-study.html?project=${encodeURIComponent(project.number)}"><span class="kayak-btn__text">View case study <span class="arrow" aria-hidden="true"></span></span><span class="kayak-btn__bg" aria-hidden="true"></span></a>
       </div>
       <div class="work-detail-row__intro">
         <h3><strong>${project.title}:</strong> ${project.summary}</h3>
@@ -141,39 +141,22 @@ document.querySelectorAll(".work-gallery").forEach((gallery) => {
             easeGalleryRate(animation, 1, 900);
     });
 });
-const revealCards = () => {
-    if (prefersReducedMotion.matches || !("IntersectionObserver" in window)) {
-        viewItems.forEach((item) => item.classList.add("is-visible"));
-        return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (!entry.isIntersecting)
-                return;
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
-        });
-    }, { rootMargin: "0px 0px -8%", threshold: 0.08 });
-    viewItems.forEach((item) => observer.observe(item));
-};
 const filterProjects = (filter) => {
     viewItems.forEach((item) => {
         const shouldShow = filter === "all" || item.dataset.category === filter;
         item.hidden = !shouldShow;
-        if (shouldShow)
-            item.classList.add("is-visible");
     });
     composeGrid(workCards.filter((card) => !card.hidden));
+    document.dispatchEvent(new CustomEvent("work:changed"));
 };
 const setView = (view) => {
     workArchive.dataset.view = view;
-    const activeItems = view === "details" ? workDetails : workCards;
-    activeItems.forEach((item) => item.classList.add("is-visible"));
     viewButtons.forEach((button) => {
         const isActive = button.dataset.viewButton === view;
         button.classList.toggle("is-active", isActive);
         button.setAttribute("aria-pressed", String(isActive));
     });
+    document.dispatchEvent(new CustomEvent("work:changed"));
 };
 filterButtons.forEach((button) => {
     button.addEventListener("click", () => {
@@ -191,5 +174,4 @@ viewButtons.forEach((button) => {
         setView(view);
     });
 });
-revealCards();
 composeGrid(workCards);

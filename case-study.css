@@ -4,9 +4,14 @@
 .case-showcase { --case-gutter: 16px; --case-gap: 16px; --case-aside: clamp(180px, 18vw, 260px); --tone: #b5b5b0; --tone-2: #777772; overflow: visible; min-width: 0; padding: 16px; background: #000; color: #f3f3ef; }
 .case-project { display: grid; grid-template-columns: var(--case-aside) minmax(0, 1fr); gap: var(--case-gap); align-items: start; }
 .case-dossier { position: sticky; top: 76px; align-self: start; max-height: calc(100svh - 108px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #333 transparent; z-index: 5; }
+/* Holds the corner for "Ra": as the project ends, the sidebar slips away under
+   this rather than running through the letters. */
+.case-dossier__edge { position: sticky; top: 0; z-index: 6; height: 76px; margin-top: -92px; background: #000; -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
+.case-dossier, .case-dossier__edge { grid-area: 1 / 1; }
+.case-work { grid-area: 1 / 2; }
 .case-dossier__sticky { padding: 0 12px 20px; }
 .case-dossier__identity { padding-top: 0; }
-.case-dossier__identity h1 { margin: 0 0 3px; font-size: 23px; font-weight: 450; line-height: 1.15; letter-spacing: -.035em; }
+.case-dossier__identity :is(h1, h2) { margin: 0 0 3px; font-size: 23px; font-weight: 450; line-height: 1.15; letter-spacing: -.035em; }
 .case-dossier__identity > p { margin: 0; color: #8f8f89; font-size: 21px; line-height: 1.25; letter-spacing: -.025em; max-width: 24ch; }
 .case-dossier__identity > small { display: block; margin-top: 18px; color: #999992; font-size: 10px; line-height: 1.5; text-transform: uppercase; letter-spacing: .025em; }
 .case-chapters { display: grid; gap: 0; margin: 32px 0 30px; }
@@ -18,7 +23,7 @@
 .case-dossier__credits { border-top: 1px solid #292929; font-size: 12px; line-height: 1.6; color: #a6a69f; }
 .case-dossier__credits summary { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; color: #ddd; cursor: pointer; list-style: none; }
 .case-dossier__credits summary::-webkit-details-marker { display: none; }
-.case-dossier__credits summary span { transition: transform 250ms ease; }
+.case-dossier__credits summary span { transition: transform 250ms ease, rotate var(--controls-time) var(--controls-soft); }
 .case-dossier__credits[open] summary span { transform: rotate(45deg); }
 .case-dossier__credits p { margin: 4px 0 20px; }
 .case-dossier__credits[open] > div { animation: case-detail-open 300ms ease both; }
@@ -42,7 +47,6 @@
 .case-more { margin: 96px -16px -16px; padding: 32px 28px 48px; background: #f3f3ef; color: #111; }
 .case-more__heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
 .case-more__heading h2 { margin: 0; font-size: clamp(24px, 2.5vw, 36px); font-weight: 450; letter-spacing: -.035em; }
-.case-more__heading > a { font-size: 12px; border-bottom: 1px solid currentColor; padding-bottom: 5px; }
 .case-more__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
 .case-more__card { display: block; min-width: 0; }
 .case-more__visual { margin: 0; padding: 0; height: auto; background: transparent; }
@@ -66,12 +70,11 @@
 .case-media__device { display: grid; place-content: center; width: 28%; aspect-ratio: .6; border: 10px solid #080808; border-radius: 30px; background: var(--tone); color: #111; text-align: center; }
 .case-media__device b { font-size: 24px; }
 .case-media__device small { margin-top: 8px; font-size: 10px; }
-[data-case-reveal] { opacity: 1; transform: none; }
-@media (min-width: 1800px) { .case-chapter h2, .case-dossier__identity h1 { font-size: 27px; } .case-chapter__body p { font-size: 19px; } }
+@media (min-width: 1800px) { .case-chapter h2, .case-dossier__identity :is(h1, h2) { font-size: 27px; } .case-chapter__body p { font-size: 19px; } }
 @media (max-width: 900px) {
   .case-showcase { padding: 8px; --case-gap: 8px; }
   .case-project { display: block; }
-  .case-dossier { display: none; }
+  .case-dossier, .case-dossier__edge { display: none; }
   .case-work { gap: 8px; }
   .case-media { border-radius: 4px; }
   .case-media--asset-portrait { width: 100%; }

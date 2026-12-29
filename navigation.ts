@@ -31,6 +31,9 @@ document.addEventListener("keydown", (event) => {
   if (!link) return;
 
   event.preventDefault();
+  // Seen as well as felt: the link lights as if it had been pressed.
+  link.classList.add("is-pressed");
+  window.setTimeout(() => link.classList.remove("is-pressed"), 700);
   link.click();
 });
 
@@ -72,7 +75,7 @@ const scrollWordTargets = [
 scrollWordTargets.forEach((target) => {
   const originalText = (target.textContent ?? "").replace(/\s+/g, " ").trim();
   const scrollContainer = target.closest<HTMLElement>(
-    ".home-about-reveal__scroll, .about-story-hero__scroll, .about-manifesto__scroll, .about-practice__scroll",
+    ".home-about-reveal__scroll, .about-manifesto__scroll, .about-practice__scroll",
   );
 
   if (!scrollContainer || originalText.length === 0) return;
@@ -120,6 +123,36 @@ scrollWordTargets.forEach((target) => {
 
   const wordElements = [...target.querySelectorAll<HTMLElement>(".scroll-word")];
   if (wordElements.length === 0) return;
+
+  // The text is held on one screen, so it has to fit that screen: it's set at
+  // its usual size, or as large as clears the menu, the label above it and the
+  // line at the foot.
+  const screen = target.closest<HTMLElement>(".home-about-reveal__sticky");
+  if (screen) {
+    const label = screen.querySelector<HTMLElement>(".home-about-reveal__label");
+    const foot = screen.querySelector<HTMLElement>(".home-about-reveal__base");
+    const fitText = () => {
+      target.style.fontSize = "";
+      const box = screen.getBoundingClientRect();
+      const text = target.getBoundingClientRect();
+      const above = label?.getBoundingClientRect();
+      const top = above && above.right > text.left ? above.bottom - box.top + 20 : 72;
+      const bottom = (foot ? foot.getBoundingClientRect().top - box.top : box.height) - 24;
+      // It sits in the middle of the screen, so the tighter side decides.
+      const styles = getComputedStyle(screen);
+      const middle = (Number.parseFloat(styles.paddingTop) + box.height - Number.parseFloat(styles.paddingBottom)) / 2;
+      const room = 2 * Math.min(middle - top, bottom - middle);
+      let size = Number.parseFloat(getComputedStyle(target).fontSize);
+      if (text.height <= room) return;
+      while (size > 18 && target.getBoundingClientRect().height > room) {
+        size -= 1;
+        target.style.fontSize = `${size}px`;
+      }
+    };
+    fitText();
+    document.fonts.ready.then(fitText).catch(() => undefined);
+    window.addEventListener("resize", fitText);
+  }
 
   // Anchor words that own image cards, in reading order. Cards open as the
   // scrub reaches their word and vanish once scroll moves past the text.

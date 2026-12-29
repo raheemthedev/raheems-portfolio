@@ -56,16 +56,6 @@
   font-size: clamp(15px, 1vw, 20px);
 }
 
-.work-hero {
-  min-height: min(520px, 58svh);
-}
-
-.work-hero h1 {
-  max-width: 11ch;
-  font-size: clamp(70px, 9vw, 174px);
-  line-height: .9;
-}
-
 .portfolio-footer__lead h3 {
   font-size: clamp(48px, 4.35vw, 96px);
   line-height: .9;
@@ -86,8 +76,6 @@
   .services__lede { width: 100%; font-size: 16px; }
   .service-card h3 { font-size: clamp(34px, 9.4vw, 48px); }
   .service-card__copy { font-size: 16px; }
-  .work-hero { min-height: min(440px, 54svh); }
-  .work-hero h1 { font-size: clamp(58px, 16vw, 82px); }
   .portfolio-footer__lead h3 { font-size: clamp(42px, 11vw, 60px); }
 }
 
@@ -202,18 +190,6 @@
 .featured-project,
 .work-card {
   min-width: 0;
-  opacity: 0;
-  transform: translate3d(0, 64px, 0);
-  transition:
-    opacity 720ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 980ms cubic-bezier(0.16, 1, 0.3, 1);
-  transition-delay: calc(var(--project-order, 0) * 45ms);
-}
-
-.featured-project.is-visible,
-.work-card.is-visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
 }
 
 .featured-project__media,
@@ -330,9 +306,7 @@
 }
 
 .featured-project:hover .featured-project__media,
-.featured-project:focus-visible .featured-project__media,
-.work-card:hover .work-card__media,
-.work-card:focus-within .work-card__media {
+.featured-project:focus-visible .featured-project__media {
   transform: translate3d(0, -5px, 0);
 }
 
@@ -414,16 +388,10 @@
 }
 
 .work-archive[data-view="grid"] .work-view-button:hover,
-.work-archive[data-view="grid"] .work-view-button:focus-visible,
+.work-archive[data-view="grid"] .work-view-button:focus-visible { color: #080808; }
 .work-archive[data-view="grid"] .work-view-button.is-active {
   background: #f4f4f1;
   color: #080808;
-}
-
-.work-page .site-header,
-.work-page .corner-mark {
-  color: #fff;
-  mix-blend-mode: difference;
 }
 
 @keyframes editorial-media-drift {
@@ -628,6 +596,17 @@ a {
   width: 50%;
 }
 
+/* The side panels carry on a little under the top and bottom ones. Only
+   touching, they left a hairline of paper between them at window heights where
+   the edge falls on part of a pixel. */
+.site-loader__panel--right::before,
+.site-loader__panel--left::before {
+  position: absolute;
+  inset: -2px 0;
+  background: inherit;
+  content: "";
+}
+
 .site-loader__word {
   position: absolute;
   top: 48%;
@@ -671,13 +650,11 @@ body.is-loader-active .project-stage {
 .corner-mark {
   position: fixed;
   z-index: 2147483647;
-  color: #fff;
   font-family: "Marcellus", Georgia, serif;
   font-size: clamp(24px, 2vw, 36px);
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.03em;
-  mix-blend-mode: difference;
   pointer-events: none;
 }
 
@@ -710,8 +687,6 @@ body.is-loader-active .project-stage {
   top: clamp(28px, 1.95vw, 36px);
   left: 50%;
   z-index: 2147483647;
-  color: #fff;
-  mix-blend-mode: difference;
   transform: translateX(-50%);
 }
 
@@ -749,7 +724,6 @@ body.is-loader-active .project-stage {
   transform-origin: left;
 }
 
-.site-nav span,
 .section-label span {
   color: var(--muted);
 }
@@ -1157,21 +1131,6 @@ body.is-loader-active .project-stage {
   color: var(--ink);
 }
 
-.about-page .site-header {
-  position: fixed;
-  color: #fff;
-  mix-blend-mode: difference;
-}
-
-.about-page .corner-mark {
-  color: #fff;
-  mix-blend-mode: difference;
-}
-
-.about-page .site-nav span {
-  color: rgba(255, 255, 255, 0.62);
-}
-
 .about-page .content-section--about {
   min-height: 0;
   padding: 130px clamp(24px, 3.4vw, 64px) 240px;
@@ -1301,20 +1260,6 @@ body.is-loader-active .project-stage {
   color: #fff;
 }
 
-.about-resume-link.kayak-btn {
-  margin-top: 28px;
-  padding: 12px 20px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
-  transition: none;
-}
-
-.about-resume-link.kayak-btn:hover,
-.about-resume-link.kayak-btn:focus-visible {
-  background: transparent;
-}
-
 .about-experience {
   margin-top: clamp(72px, 10vh, 140px);
 }
@@ -1427,14 +1372,6 @@ body.is-loader-active .project-stage {
   color: var(--paper);
 }
 
-.work-page .site-header {
-  position: fixed;
-}
-
-.work-page .site-nav span {
-  color: var(--muted);
-}
-
 .work-main {
   --work-gutter: clamp(20px, 2vw, 40px);
   width: 100%;
@@ -1443,38 +1380,23 @@ body.is-loader-active .project-stage {
   padding: clamp(56px, 4.5vw, 80px) var(--work-gutter) clamp(140px, 12vw, 224px);
 }
 
+/* The title is a caption for the work, not a poster: small, on one line with
+   the way to the tools, so the first projects fill the screen beneath. */
 .work-hero {
-  position: relative;
   display: flex;
-  min-height: min(580px, 64svh);
-  flex-direction: column;
-  justify-content: flex-end;
-  overflow: hidden;
-}
-
-.work-eyebrow {
-  display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  width: 100%;
-  margin: 0 0 32px;
-  padding-top: 64px;
-  border-top: 1px solid rgba(8, 8, 8, 0.18);
-  color: rgba(8, 8, 8, 0.62);
-  font-size: clamp(12px, 0.84vw, 15px);
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: uppercase;
+  gap: 24px;
+  padding-top: clamp(52px, 5vw, 96px);
 }
 
 .work-hero h1 {
   margin: 0;
-  padding-bottom: 0.08em;
   color: var(--headline);
-  font-size: clamp(88px, 14vw, 280px);
-  font-weight: 600;
-  line-height: 0.88;
-  letter-spacing: -0.06em;
-  text-transform: lowercase;
+  font-size: clamp(34px, 3.35vw, 64px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
 }
 
 .work-archive {
@@ -1549,7 +1471,10 @@ body.is-loader-active .project-stage {
 }
 
 .work-view-button:hover,
-.work-view-button:focus-visible,
+.work-view-button:focus-visible {
+  color: var(--ink);
+}
+
 .work-view-button.is-active {
   background: var(--ink);
   color: var(--paper);
@@ -1596,20 +1521,10 @@ body.is-loader-active .project-stage {
   border-top: 1px solid rgba(8, 8, 8, 0.14);
   background: transparent;
   overflow: hidden;
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .work-detail-row + .work-detail-row {
   margin-top: 56px;
-}
-
-.work-detail-row.is-visible {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .work-detail-row[hidden] {
@@ -1636,27 +1551,6 @@ body.is-loader-active .project-stage {
   color: var(--paper);
   font-size: clamp(10px, 0.7vw, 13px);
   line-height: 1;
-}
-
-.work-detail-row__case {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 100px;
-  background: var(--ink);
-  color: var(--paper);
-  font: inherit;
-  font-size: clamp(10px, 0.7vw, 13px);
-  font-weight: 600;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.work-detail-row__case:focus-visible {
-  outline: 1px dashed var(--ink);
-  outline-offset: 4px;
 }
 
 .work-detail-row__intro {
@@ -1810,21 +1704,11 @@ body.is-loader-active .project-stage {
 .work-card {
   position: relative;
   min-width: 0;
-  opacity: 0;
-  transform: translateY(32px);
-  transition:
-    opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .work-card:hover,
 .work-card:focus-within {
   z-index: 2;
-}
-
-.work-card.is-visible {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .work-card[hidden] {
@@ -2038,13 +1922,6 @@ body.is-loader-active .project-stage {
   text-align: right;
 }
 
-.work-card:hover .work-card__media img,
-.work-card:hover .work-card__placeholder,
-.work-card:focus-within .work-card__media img,
-.work-card:focus-within .work-card__placeholder {
-  transform: scale(1.02);
-}
-
 .portfolio-footer {
   position: relative;
   width: 100%;
@@ -2247,24 +2124,12 @@ body.is-loader-active .project-stage {
   text-transform: uppercase;
 }
 
-.hero-cta__arrow {
+/* The shared arrow, held at the end while the button widens. */
+.hero-cta .arrow {
   position: absolute;
-  top: 50%;
-  right: clamp(19px, 1.35vw, 28px);
-  display: grid;
-  width: clamp(25px, 1.8vw, 36px);
-  height: 1em;
-  place-items: center;
-  transform: translate3d(0, -50%, 0);
-  font-size: clamp(24px, 1.65vw, 34px);
-  font-weight: 300;
-  line-height: 1;
-  transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.hero-cta:hover .hero-cta__arrow,
-.hero-cta:focus-visible .hero-cta__arrow {
-  transform: translate3d(4px, -50%, 0);
+  inset-block: 0;
+  right: clamp(22px, 1.55vw, 32px);
+  margin-block: auto;
 }
 
 .hero-cta__label--email .hero-cta__char {
@@ -2531,82 +2396,6 @@ body.is-loader-active .project-stage {
   font-size: clamp(12px, .95vw, 20px);
   line-height: 1.2;
   opacity: .8;
-}
-
-/* Kayak button: fill slides up from below + arrow rotates 45deg on hover. */
-.kayak-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  margin-top: clamp(28px, 3vw, 60px);
-  padding: 14px 24px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  overflow: hidden;
-  isolation: isolate;
-  font-size: clamp(14px, 1.05vw, 23px);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.kayak-btn__text {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  transition: color 400ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.kayak-btn__arrow {
-  display: inline-flex;
-  transition: transform .45s cubic-bezier(.165, .84, .44, 1);
-  will-change: transform;
-}
-
-/* Kayak blob fill: an ellipse (2:1, fully round) parked below the pill
-   that rises to cover it on hover — brand-black/peach on Kayak, paper/ink here. */
-.kayak-btn__bg {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 100%;
-  aspect-ratio: 2 / 1;
-  border-radius: 100%;
-  z-index: 0;
-  transform: translateY(32%);
-  transition: transform .5s cubic-bezier(.77, 0, .175, 1);
-  will-change: transform;
-  pointer-events: none;
-}
-
-.kayak-btn:hover .kayak-btn__bg,
-.kayak-btn:focus-visible .kayak-btn__bg {
-  transform: translateY(-50%);
-}
-
-.kayak-btn:hover .kayak-btn__arrow,
-.kayak-btn:focus-visible .kayak-btn__arrow {
-  transform: rotate(45deg);
-}
-
-.kayak-btn--paper .kayak-btn__bg {
-  background: #f4f4f1;
-}
-
-.kayak-btn--paper:hover .kayak-btn__text,
-.kayak-btn--paper:focus-visible .kayak-btn__text {
-  color: #101010;
-}
-
-.kayak-btn--dark .kayak-btn__bg {
-  background: #101010;
-}
-
-.kayak-btn--dark:hover .kayak-btn__text,
-.kayak-btn--dark:focus-visible .kayak-btn__text {
-  color: #f4f4f1;
 }
 
 /* Kayak image stage: relative group, two small images pinned to the top
@@ -2937,10 +2726,6 @@ body.is-loader-active .project-stage {
     opacity: 1;
     filter: none;
   }
-
-  .kayak-btn__bg {
-    transition: none;
-  }
 }
 
 .portfolio-footer {
@@ -2975,57 +2760,6 @@ body.is-loader-active .project-stage {
   margin-top: clamp(28px, 3vw, 72px);
 }
 
-.portfolio-footer__actions a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: clamp(30px, 3vw, 72px);
-  min-height: clamp(42px, 3.2vw, 74px);
-  padding: 0 clamp(16px, 1.45vw, 34px);
-  border: 1px solid rgba(236, 232, 223, 0.54);
-  border-radius: 999px;
-  font-size: clamp(10px, 0.82vw, 19px);
-  text-transform: uppercase;
-  transition: background-color 220ms ease, color 220ms ease;
-}
-
-.portfolio-footer__actions a:hover,
-.portfolio-footer__actions a:focus-visible {
-  background: #ece8df;
-  color: #080808;
-}
-
-.portfolio-footer__actions a.kayak-btn {
-  gap: 0;
-  margin-top: 0;
-  padding: 0 clamp(16px, 1.45vw, 34px);
-  min-height: clamp(42px, 3.2vw, 74px);
-  font-size: clamp(10px, 0.82vw, 19px);
-  transition: none;
-}
-
-.portfolio-footer__actions a.kayak-btn .kayak-btn__text {
-  min-height: inherit;
-  display: inline-flex;
-  align-items: center;
-  gap: clamp(30px, 3vw, 72px);
-}
-
-.portfolio-footer__actions a.kayak-btn .kayak-btn__bg {
-  background: #ece8df;
-}
-
-.portfolio-footer__actions a.kayak-btn:hover,
-.portfolio-footer__actions a.kayak-btn:focus-visible {
-  background: transparent;
-  color: #080808;
-}
-
-.portfolio-footer__actions a.kayak-btn:hover .kayak-btn__text,
-.portfolio-footer__actions a.kayak-btn:focus-visible .kayak-btn__text {
-  color: #080808;
-}
-
 .portfolio-footer__socials {
   position: absolute;
   top: 25.4%;
@@ -3035,12 +2769,6 @@ body.is-loader-active .project-stage {
   flex-direction: column;
   font-size: clamp(18px, 1.55vw, 38px);
   line-height: 1.02;
-}
-
-.portfolio-footer__socials a:hover,
-.portfolio-footer__socials a:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 0.12em;
 }
 
 .portfolio-footer__wordmark {
@@ -3669,22 +3397,6 @@ body.is-loader-active .project-stage {
   }
 
   .work-hero {
-    min-height: 52svh;
-  }
-
-  .work-eyebrow {
-    margin-bottom: 24px;
-    padding-top: 48px;
-  }
-
-  .work-hero h1 {
-    margin: 0;
-    font-size: clamp(72px, 22vw, 140px);
-    line-height: 0.9;
-    letter-spacing: -6px;
-  }
-
-  .work-archive {
     padding-top: 40px;
   }
 
@@ -4068,12 +3780,6 @@ body.is-loader-active .project-stage {
     margin-top: 30px;
   }
 
-  .portfolio-footer__actions a {
-    min-height: 46px;
-    padding: 0 18px;
-    font-size: 10px;
-  }
-
   .portfolio-footer__socials {
     top: 315px;
     right: 16px;
@@ -4163,8 +3869,6 @@ body.is-loader-active .project-stage {
 .services__lede { width: min(68%, 980px); font-size: clamp(15px, 1vw, 21px); line-height: 1.35; }
 .service-card h3 { max-width: 14ch; font-size: clamp(34px, 3.45vw, 68px); line-height: 1; }
 .service-card__copy { font-size: clamp(15px, 1vw, 20px); }
-.work-hero { min-height: min(520px, 58svh); }
-.work-hero h1 { max-width: 11ch; font-size: clamp(70px, 9vw, 174px); line-height: .9; }
 .portfolio-footer__lead h3 { font-size: clamp(48px, 4.35vw, 96px); line-height: .9; }
 
 @media (max-width: 800px) {
@@ -4181,7 +3885,5 @@ body.is-loader-active .project-stage {
   .services__lede { width: 100%; font-size: 16px; }
   .service-card h3 { font-size: clamp(34px, 9.4vw, 48px); }
   .service-card__copy { font-size: 16px; }
-  .work-hero { min-height: min(440px, 54svh); }
-  .work-hero h1 { font-size: clamp(58px, 16vw, 82px); }
   .portfolio-footer__lead h3 { font-size: clamp(42px, 11vw, 60px); }
 }

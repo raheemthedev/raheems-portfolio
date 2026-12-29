@@ -15,17 +15,21 @@
     "script.ts",
     "projects-data.ts",
     "work.ts",
+    "case-flip.ts",
     "case-study.ts",
     "about.ts",
     "navigation.ts",
     "playground.ts",
     "index-list.ts",
     "hero-modes.ts",
-    "archive.ts",
     "corner-marks.ts",
     "shape.ts",
     "about-intro.ts",
     "footer-wordmark.ts",
-    "home-layouts.ts"
+    "home-layouts.ts",
+    "tools.ts",
+    "states.ts",
+    "tone.ts",
+    "motion.ts"
   ]
 }

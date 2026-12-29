@@ -33,7 +33,7 @@ const projectSubtitle = isFlipProject ? "A familiar gesture. A new identity." : 
 document.title = `${project.title} — Raheem case study`;
 
 const media = (className: string, label: string, inner = "") => `
-  <figure class="case-media ${className}" data-case-reveal>
+  <figure class="case-media ${className}">
     <div class="case-media__surface" role="img" aria-label="${project.title}: ${label} image placeholder">${inner}</div>
   </figure>
 `;
@@ -48,12 +48,12 @@ const flipDimensions: Record<string, [number, number]> = {
   "P9-1": [2396, 1528], "P9-2": [1278, 1528],
 };
 const flipAsset = (name: string, alt: string, eager = false) => `
-  <figure class="case-media case-media--asset" data-case-reveal>
-    <img src="assets/projects/flip/${name}.webp" alt="${alt}" width="${flipDimensions[name]?.[0] ?? 2560}" height="${flipDimensions[name]?.[1] ?? 1440}" loading="${eager ? "eager" : "lazy"}" decoding="async" draggable="false"${eager ? " fetchpriority=\"high\"" : ""} />
+  <figure class="case-media case-media--asset">
+    <img src="assets/projects/flip/${name}.webp" alt="${alt}" width="${flipDimensions[name]?.[0] ?? 2560}" height="${flipDimensions[name]?.[1] ?? 1440}" loading="${eager ? "eager" : "lazy"}" decoding="async" draggable="false" />
   </figure>
 `;
 const flipPair = (first: string, second: string, firstAlt: string, secondAlt: string) => `
-  <div class="case-work__split case-work__split--assets" data-case-reveal>
+  <div class="case-work__split case-work__split--assets">
     ${flipAsset(first, firstAlt)}
     ${flipAsset(second, secondAlt)}
   </div>
@@ -66,12 +66,12 @@ const botanicaDimensions: Record<string, [number, number]> = {
   "p10-2.webp": [720, 880], "p12.gif": [720, 960], "p13.webp": [720, 960],
 };
 const botanicaAsset = (name: string, alt: string, portrait = false) => `
-  <figure class="case-media case-media--asset${portrait ? " case-media--asset-portrait" : ""}" data-case-reveal>
+  <figure class="case-media case-media--asset${portrait ? " case-media--asset-portrait" : ""}">
     <img src="assets/projects/electronic-botanica/${name.replace(/\.(jpg|gif)$/, ".webp")}" alt="${alt}" width="${botanicaDimensions[name][0]}" height="${botanicaDimensions[name][1]}" loading="${name === 'l4-cover.jpg' ? 'eager' : 'lazy'}" decoding="async" draggable="false" />
   </figure>
 `;
 const botanicaPair = (first: string, second: string, firstAlt: string, secondAlt: string) => `
-  <div class="case-work__split case-work__split--assets" data-case-reveal>
+  <div class="case-work__split case-work__split--assets">
     ${botanicaAsset(first, firstAlt)}
     ${botanicaAsset(second, secondAlt)}
   </div>
@@ -101,8 +101,8 @@ const storyChapter = (id: string) => {
   return `<section class="case-chapter${opening ? " case-chapter--intro" : ""}" id="${id}" data-story-chapter aria-labelledby="${id}-title">${opening ? `<h2 id="${id}-title">${chapter.title}</h2>` : `<p class="case-chapter__label">${chapter.label}</p>`}<div class="case-chapter__body">${opening ? "" : `<h2 id="${id}-title">${chapter.title}</h2>`}<p>${chapter.text}</p></div></section>`;
 };
 
+// The brief is part of the opening (case-flip.ts), so the work starts here.
 const flipGallery = `
-  ${storyChapter("brief")}
   ${flipAsset("L1", "Flip identity logo and ribbon system")}
   ${storyChapter("identity")}
   ${flipAsset("L2", "Flip.it wordmark on a blue field")}
@@ -147,7 +147,7 @@ const botanicaGallery = `
 
 
 const galleryMarkup = isFlipProject
-  ? `${flipAsset("LCover", "Flip cryptocurrency exchange brand identity cover", true)}<header class="case-mobile-intro"><h1>${project.title}</h1><p>${projectSubtitle}</p><small>${project.discipline} · ${project.year}</small></header>${flipGallery}`
+  ? `${flipOpening(project, projectSubtitle, storyChapters[0])}${flipAsset("LCover", "Flip cryptocurrency exchange brand identity cover", true)}${flipGallery}`
   : isBotanicaProject
     ? `${botanicaAsset("l4-cover.jpg", "Electronic Botanica generative art exhibition identity cover")}<header class="case-mobile-intro"><h1>${project.title}</h1><p>${projectSubtitle}</p><small>${project.discipline} · ${project.year}</small></header>${botanicaGallery}`
     : `
@@ -183,17 +183,21 @@ const nextProject = caseStudyProjects[nextNumber];
 const projectCard = (candidate: CaseStudyProject) => `
   <a class="case-more__card" href="case-study.html?project=${candidate.number}">
     <figure class="case-more__visual">${projectCover(candidate)}</figure>
-    <div class="case-more__card-copy"><div><h3>${candidate.title}</h3><p>${candidate.summary}</p></div><ul aria-label="${candidate.title} disciplines">${candidate.services.slice(0, 2).map((service) => `<li>${service}</li>`).join("")}</ul></div>
+    <div class="case-more__card-copy"><div><h3 class="line-link">${candidate.title}</h3><p>${candidate.summary}</p></div><ul aria-label="${candidate.title} disciplines">${candidate.services.slice(0, 2).map((service) => `<li>${service}</li>`).join("")}</ul></div>
   </a>
 `;
-const projectDetails = `<details class="case-dossier__credits"><summary>Project details <span aria-hidden="true">+</span></summary><div><p>${project.services.join(" · ")}</p><p>${hasProjectAssets ? "Design & art direction<br />Raheem Animashaun" : "Credits to be confirmed."}</p></div></details>`;
+const projectDetails = `<details class="case-dossier__credits"><summary>Project details <span class="quarter-turn" aria-hidden="true">+</span></summary><div><p>${project.services.join(" · ")}</p><p>${hasProjectAssets ? "Design & art direction<br />Raheem Animashaun" : "Credits to be confirmed."}</p></div></details>`;
+
+// Flip opens with its coin and brief, which already carry the page's title.
+const sidebarTitle = isFlipProject ? `<h2>${project.title}</h2>` : `<h1>${project.title}</h1>`;
 
 content.innerHTML = `
   <article class="case-showcase case-showcase--${project.number}">
     <div class="case-project">
+      <div class="case-dossier__edge" aria-hidden="true"></div>
       <aside class="case-dossier" aria-label="${project.title} project brief">
         <div class="case-dossier__sticky">
-          <div class="case-dossier__identity"><h1>${project.title}</h1><p>${projectSubtitle}</p><small>${project.discipline} · ${hasProjectAssets ? project.year : "Placeholder"}</small></div>
+          <div class="case-dossier__identity">${sidebarTitle}<p>${projectSubtitle}</p><small>${project.discipline} · ${hasProjectAssets ? project.year : "Placeholder"}</small></div>
           <nav class="case-chapters" aria-label="Case study chapters">
             ${storyChapters.map((chapter, index) => `<a href="#${chapter.id}"${index === 0 ? ' class="is-active" aria-current="location"' : ""}><span class="case-chapters__dot" aria-hidden="true"></span>${chapter.label}</a>`).join("")}
           </nav>
@@ -209,11 +213,13 @@ content.innerHTML = `
     </div>
 
     <section class="case-more" aria-labelledby="case-more-title">
-      <div class="case-more__heading"><h2 id="case-more-title">Want to see more work?</h2><a href="work.html">See all projects ↗</a></div>
+      <div class="case-more__heading"><h2 id="case-more-title" data-rise>Want to see more work?</h2><a class="text-link" href="work.html">See all work <span class="arrow" aria-hidden="true"></span></a></div>
       <div class="case-more__grid">${projectCard(nextProject)}</div>
     </section>
   </article>
 `;
+
+if (isFlipProject) mountFlip(content);
 
 const chapterMarkers = [...document.querySelectorAll<HTMLElement>("[data-story-chapter]")];
 const chapterLinks = [...document.querySelectorAll<HTMLAnchorElement>(".case-chapters a, .case-mobile-chapters a")];
@@ -248,18 +254,3 @@ const restoreChapterAnchor = () => {
 window.addEventListener("pageshow", (event) => {
   if (!event.persisted) requestAnimationFrame(restoreChapterAnchor);
 }, { once: true });
-
-const caseStudyRevealItems = [...document.querySelectorAll<HTMLElement>("[data-case-reveal]")];
-const caseStudyReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-if (caseStudyReducedMotion.matches || !("IntersectionObserver" in window)) {
-  caseStudyRevealItems.forEach((item) => item.classList.add("is-visible"));
-} else {
-  const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-visible");
-      revealObserver.unobserve(entry.target);
-    });
-  }, { rootMargin: "0px 0px -5%", threshold: 0.04 });
-  caseStudyRevealItems.forEach((item) => revealObserver.observe(item));
-}

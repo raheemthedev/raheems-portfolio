@@ -1,41 +1,12 @@
-// How the footer's RAHEEM answers the cursor, compared with the picker in the
-// footer or ?footer=classic|dock (the last choice is remembered):
-//   dock     — the letters near the cursor widen while the rest narrow and
-//              slide aside to make room, the word keeping its width so its
-//              ends stay put. It glides there and back without overshooting.
-//   classic  — the letters under the cursor squash down to the baseline in a
-//              smooth wave.
+// How the footer's RAHEEM answers the cursor: the letters near it widen while
+// the rest narrow and slide aside to make room, the word keeping its width so
+// its ends stay put. It glides there and back without overshooting.
 // Uses footerWordmarks and footerReducedMotion from navigation.ts.
-
-type FooterMode = "dock" | "classic";
-
-const footerModes: { id: FooterMode; label: string }[] = [
-  { id: "dock", label: "Dock" },
-  { id: "classic", label: "Classic" },
-];
-const footerModeKey = "raheem-footer-mode-v2";
-const isFooterMode = (value: string | null): value is FooterMode => footerModes.some((mode) => mode.id === value);
-
-const footerModeRead = () => {
-  try {
-    return window.localStorage.getItem(footerModeKey);
-  } catch {
-    return null;
-  }
-};
-
-const footerModeStore = (mode: FooterMode) => {
-  try {
-    window.localStorage.setItem(footerModeKey, mode);
-  } catch {
-    // Without storage the choice lasts for this page.
-  }
-};
 
 const footerMeasureCanvas = document.createElement("canvas");
 const footerMeasureContext = footerMeasureCanvas.getContext("2d");
 
-const footerSetups = footerWordmarks.map((wordmark) => {
+footerWordmarks.forEach((wordmark) => {
   const letters = [...wordmark.querySelectorAll<HTMLElement>("span")];
 
   // Each letter squashes from the floor of its glyph, not the bottom of its
@@ -60,7 +31,6 @@ const footerSetups = footerWordmarks.map((wordmark) => {
 
   // Where each letter is and where it's heading.
   const state = letters.map(() => ({ scale: 1, scaleTarget: 1, widen: 1, widenTarget: 1, shift: 0, shiftTarget: 0 }));
-  let mode: FooterMode = "dock";
   let frame: number | null = null;
 
   // How strongly each letter feels the cursor, falling off over about a letter.
@@ -77,7 +47,7 @@ const footerSetups = footerWordmarks.map((wordmark) => {
     frame = null;
     let settled = true;
     // Eased straight to where they're going: no spring, no overshoot.
-    const ease = mode === "dock" ? 0.14 : 0.2;
+    const ease = 0.14;
     letters.forEach((letter, index) => {
       const entry = state[index];
       entry.scale += (entry.scaleTarget - entry.scale) * ease;
@@ -98,29 +68,23 @@ const footerSetups = footerWordmarks.map((wordmark) => {
 
   wordmark.addEventListener("pointermove", (event) => {
     if (footerReducedMotion.matches) return;
-    if (mode === "classic") {
-      influences(event.clientX, 0.58).forEach((influence, index) => {
-        state[index].scaleTarget = 1 - influence * 0.58;
-      });
-    } else {
-      // Widen near the cursor and narrow the rest by just as much, so the
-      // word keeps its overall width and its ends never pass the edges; then
-      // shift every letter so none overlap.
-      const reach = influences(event.clientX, 0.7);
-      const widths = letters.map((letter) => letter.offsetWidth);
-      const wanted = reach.map((influence) => 1 + influence * 1.1);
-      const natural = widths.reduce((sum, width) => sum + width, 0);
-      const grown = widths.reduce((sum, width, index) => sum + width * wanted[index], 0);
-      const fit = natural / Math.max(grown, 1);
-      let before = 0;
-      state.forEach((entry, index) => {
-        entry.widenTarget = wanted[index] * fit;
-        entry.scaleTarget = 1 + reach[index] * 0.08;
-        const extra = widths[index] * (entry.widenTarget - 1);
-        entry.shiftTarget = before + extra / 2;
-        before += extra;
-      });
-    }
+    // Widen near the cursor and narrow the rest by just as much, so the
+    // word keeps its overall width and its ends never pass the edges; then
+    // shift every letter so none overlap.
+    const reach = influences(event.clientX, 0.7);
+    const widths = letters.map((letter) => letter.offsetWidth);
+    const wanted = reach.map((influence) => 1 + influence * 1.1);
+    const natural = widths.reduce((sum, width) => sum + width, 0);
+    const grown = widths.reduce((sum, width, index) => sum + width * wanted[index], 0);
+    const fit = natural / Math.max(grown, 1);
+    let before = 0;
+    state.forEach((entry, index) => {
+      entry.widenTarget = wanted[index] * fit;
+      entry.scaleTarget = 1 + reach[index] * 0.08;
+      const extra = widths[index] * (entry.widenTarget - 1);
+      entry.shiftTarget = before + extra / 2;
+      before += extra;
+    });
     request();
   });
 
@@ -134,43 +98,4 @@ const footerSetups = footerWordmarks.map((wordmark) => {
   };
   wordmark.addEventListener("pointerleave", settle);
   footerReducedMotion.addEventListener("change", settle);
-
-  const setMode = (next: FooterMode) => {
-    mode = next;
-    state.forEach((entry) => Object.assign(entry, { scale: 1, scaleTarget: 1, widen: 1, widenTarget: 1, shift: 0, shiftTarget: 0 }));
-    letters.forEach((letter) => letter.style.removeProperty("transform"));
-  };
-
-  return { wordmark, setMode };
 });
-
-if (footerSetups.length > 0) {
-  const footerSetMode = (mode: FooterMode) => {
-    footerSetups.forEach((setup) => setup.setMode(mode));
-    footerModeStore(mode);
-    document.querySelectorAll<HTMLButtonElement>(".footer-modes button").forEach((button) => {
-      button.setAttribute("aria-pressed", String(button.dataset.footerMode === mode));
-    });
-  };
-
-  // Temporary: the picker for comparing the two, in each footer.
-  footerSetups.forEach(({ wordmark }) => {
-    const picker = document.createElement("div");
-    picker.className = "footer-modes";
-    picker.setAttribute("role", "group");
-    picker.setAttribute("aria-label", "Wordmark hover");
-    picker.innerHTML = footerModes
-      .map((mode) => `<button type="button" data-footer-mode="${mode.id}" aria-pressed="false">${mode.label}</button>`)
-      .join("");
-    picker.addEventListener("click", (event) => {
-      const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button[data-footer-mode]") : null;
-      const choice = button?.dataset.footerMode ?? null;
-      if (isFooterMode(choice)) footerSetMode(choice);
-    });
-    wordmark.parentElement?.append(picker);
-  });
-
-  const requested = new URLSearchParams(window.location.search).get("footer");
-  const stored = footerModeRead();
-  footerSetMode(isFooterMode(requested) ? requested : isFooterMode(stored) ? stored : "dock");
-}

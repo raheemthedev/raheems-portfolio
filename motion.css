@@ -1,0 +1,84 @@
+/* How things arrive: a sheet lifts (motion.ts). */
+
+:root {
+  --lift: cubic-bezier(0.7, 0, 0.16, 1);
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Text with links or marks in it ------------------------------------------- */
+
+html.has-motion [data-uncover] {
+  clip-path: inset(100% 0 0 0);
+}
+
+html.has-motion [data-uncover].is-uncovered {
+  clip-path: inset(0);
+  transition: clip-path 1000ms var(--lift);
+}
+
+html.has-motion [data-uncover].is-settled {
+  clip-path: none;
+  transition: none;
+}
+
+/* Boxes of work ----------------------------------------------------------- */
+
+html.has-motion [data-arrive] {
+  opacity: 0;
+  translate: 0 44px;
+}
+
+html.has-motion [data-arrive].is-here {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 600ms ease calc(var(--after, 0) * 70ms),
+    translate 800ms var(--settle) calc(var(--after, 0) * 70ms);
+}
+
+/* Headlines --------------------------------------------------------------- */
+
+html.has-motion [data-rise]:not(.is-rising, .is-risen) {
+  visibility: hidden;
+}
+
+/* A little room above and below, so tall and hanging letters aren't cut. The
+   margins take it all back on one side only: between two lines they'd collapse
+   into each other, and the lines would sit too far apart until it's over. */
+.rise-line {
+  display: block;
+  margin: 0 -0.1em -0.34em;
+  padding: 0.14em 0.1em 0.2em;
+  overflow: clip;
+}
+
+/* Keeps those margins inside the headline, so its height never changes. */
+[data-rise].is-rising {
+  display: flow-root;
+}
+
+.rise-line:first-child {
+  margin-top: -0.14em;
+}
+
+.rise-line:last-child {
+  margin-bottom: -0.2em;
+}
+
+.rise-line > span {
+  display: inline-block;
+  white-space: nowrap;
+  animation: line-rise 1050ms var(--settle) calc(var(--line) * 90ms) both;
+}
+
+@keyframes line-rise {
+  from {
+    translate: 0 155%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-line > span {
+    animation: none;
+  }
+}

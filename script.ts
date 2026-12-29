@@ -332,15 +332,17 @@ const finishSiteLoader = async (fadeDuration = 140) => {
 };
 
 const runSiteLoader = async () => {
-  if (window.location.hash === "#contact") {
+  // Links from other pages straight to a section skip the intro.
+  const { hash } = window.location;
+  if (hash === "#contact" || hash === "#tools") {
     await finishSiteLoader(0);
     requestAnimationFrame(() => {
-      const contactTarget = document.querySelector<HTMLElement>("#contact");
-      if (!contactTarget) return;
+      const sectionTarget = document.querySelector<HTMLElement>(hash);
+      if (!sectionTarget) return;
 
       const inlineScrollBehavior = document.documentElement.style.scrollBehavior;
       document.documentElement.style.scrollBehavior = "auto";
-      contactTarget.scrollIntoView();
+      sectionTarget.scrollIntoView();
       requestAnimationFrame(() => {
         document.documentElement.style.scrollBehavior = inlineScrollBehavior;
       });
@@ -371,7 +373,11 @@ const runSiteLoader = async () => {
     return;
   }
 
-  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  // The window always opens on the top of the page. The browser is asked not to
+  // go back to where people were in index.html's head, and allowed to again
+  // once this is over.
+  const startAtTop = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  startAtTop();
 
   try {
     await document.fonts.ready;
@@ -434,6 +440,7 @@ const runSiteLoader = async () => {
   const phaseTwoEasing = "cubic-bezier(0.76, 0, 0.24, 1)";
 
   await wait(520);
+  startAtTop();
 
   const phaseOnePanels = [
     panelTop.animate(
@@ -1168,4 +1175,11 @@ if (revealTargets.length > 0) {
 
 measureRail();
 renderRail(performance.now());
-void runSiteLoader().catch(() => finishSiteLoader(0));
+void runSiteLoader()
+  .catch(() => finishSiteLoader(0))
+  .then(() => {
+    // Only once the page has loaded too, or it would still be put back.
+    const remember = () => window.setTimeout(() => { history.scrollRestoration = "auto"; });
+    if (document.readyState === "complete") remember();
+    else window.addEventListener("load", remember, { once: true });
+  });
