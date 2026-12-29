@@ -170,11 +170,13 @@ const openLightbox = (index, trigger) => {
     lastFocused = trigger;
     showTile(index);
     lightbox.classList.add("is-open");
+    siteSound.tick(0.4);
     holdPage(true);
     document.body.style.overflow = "hidden";
     lightboxClose?.focus();
 };
 const closeLightbox = () => {
+    siteSound.tick(0.3);
     lightbox.classList.remove("is-open");
     holdPage(false);
     document.body.style.overflow = "";

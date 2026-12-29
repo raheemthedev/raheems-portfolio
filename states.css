@@ -198,11 +198,11 @@ html.has-focus-frame .home-row__strip:focus-visible .home-row__media {
 /* Playground -------------------------------------------------------------- */
 
 /* The corners and menu step out while a work is open, clear of its buttons. */
-.playground-page :is(.site-header, .corner-mark) {
+.playground-page :is(.site-header, .corner-mark, .sound-toggle) {
   transition: opacity 300ms ease;
 }
 
-.playground-page :is(.site-header, .corner-mark)[inert] {
+.playground-page :is(.site-header, .corner-mark, .sound-toggle)[inert] {
   opacity: 0;
 }
 

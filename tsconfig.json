@@ -12,6 +12,7 @@
     "removeComments": false
   },
   "files": [
+    "sound.ts",
     "script.ts",
     "projects-data.ts",
     "work.ts",
