@@ -257,7 +257,10 @@ const cornerWordAt = (pointX: number, pointY: number) => {
   // Only if the point is really on the word, not in the space beside a line.
   const box = range.getBoundingClientRect();
   if (pointX < box.left - 6 || pointX > box.right + 6 || pointY < box.top - 6 || pointY > box.bottom + 6) return null;
-  const word = document.createElement("span");
+  // Its own kind of element rather than a span, so nothing written for the
+  // spans around it (the menu's shortcut letters, hidden on small screens)
+  // takes hold of the word as well.
+  const word = document.createElement("corner-word");
   word.className = "corner-word";
   range.surroundContents(word);
   return word;
